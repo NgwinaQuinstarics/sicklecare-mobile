@@ -13,7 +13,11 @@ import 'health_timeline_screen.dart';
 /// Requests are kept only for the active UI session. They are intentionally
 /// not bookings, availability checks, notifications, or clinical records.
 class AppointmentRequestScreen extends StatefulWidget {
-  const AppointmentRequestScreen({super.key});
+  const AppointmentRequestScreen({super.key, this.initialFacilityName});
+
+  /// Used when a warrior starts the preview from a facility detail page.
+  /// It is display-only and never identifies or contacts a real facility.
+  final String? initialFacilityName;
 
   @override
   State<AppointmentRequestScreen> createState() =>
@@ -27,7 +31,9 @@ class _AppointmentRequestScreenState extends State<AppointmentRequestScreen> {
     final draft = await showModalBottomSheet<_AppointmentDraft>(
       context: context,
       isScrollControlled: true,
-      builder: (sheetContext) => const _AppointmentRequestForm(),
+      builder: (sheetContext) => _AppointmentRequestForm(
+        initialFacilityName: widget.initialFacilityName,
+      ),
     );
     if (draft == null || !mounted) return;
 
@@ -396,7 +402,9 @@ class _StatusPill extends StatelessWidget {
 }
 
 class _AppointmentRequestForm extends StatefulWidget {
-  const _AppointmentRequestForm();
+  const _AppointmentRequestForm({this.initialFacilityName});
+
+  final String? initialFacilityName;
 
   @override
   State<_AppointmentRequestForm> createState() =>
@@ -404,12 +412,27 @@ class _AppointmentRequestForm extends StatefulWidget {
 }
 
 class _AppointmentRequestFormState extends State<_AppointmentRequestForm> {
+  static const _selectedFacilityId = 'selected-facility';
+
   final _formKey = GlobalKey<FormState>();
   final _noteController = TextEditingController();
   String? _facility;
   String? _careTeam;
   String? _preferredTiming;
   bool _showTimingError = false;
+
+  String? get _initialFacilityName {
+    final value = widget.initialFacilityName?.trim();
+    return value == null || value.isEmpty ? null : value;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    if (_initialFacilityName != null) {
+      _facility = _selectedFacilityId;
+    }
+  }
 
   @override
   void dispose() {
@@ -422,11 +445,14 @@ class _AppointmentRequestFormState extends State<_AppointmentRequestForm> {
     setState(() => _showTimingError = _preferredTiming == null);
     if (!valid || _preferredTiming == null) return;
     final l = context.l10n;
+    final facility = _facility == _selectedFacilityId
+        ? _initialFacilityName!
+        : _facilityOptions
+            .singleWhere((option) => option.id == _facility)
+            .label(l);
     Navigator.of(context).pop(
       _AppointmentDraft(
-        facility: _facilityOptions
-            .singleWhere((option) => option.id == _facility)
-            .label(l),
+        facility: facility,
         careTeam: _careTeamOptions
             .singleWhere((option) => option.id == _careTeam)
             .label(l),
@@ -441,6 +467,22 @@ class _AppointmentRequestFormState extends State<_AppointmentRequestForm> {
     final l = context.l10n;
     final cs = Theme.of(context).colorScheme;
     final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    final selectedFacility = _initialFacilityName;
+    final facilityItems = <DropdownMenuItem<String>>[
+      if (selectedFacility != null)
+        DropdownMenuItem(
+          value: _selectedFacilityId,
+          child: Text(selectedFacility),
+        ),
+      ..._facilityOptions
+          .where((option) => option.label(l) != selectedFacility)
+          .map(
+            (option) => DropdownMenuItem(
+              value: option.id,
+              child: Text(option.label(l)),
+            ),
+          ),
+    ];
     return SafeArea(
       child: ConstrainedBox(
         constraints: BoxConstraints(
@@ -487,14 +529,7 @@ class _AppointmentRequestFormState extends State<_AppointmentRequestForm> {
                         l.tr('Preferred facility', 'Établissement souhaité'),
                     prefixIcon: const Icon(Icons.local_hospital_outlined),
                   ),
-                  items: _facilityOptions
-                      .map(
-                        (option) => DropdownMenuItem(
-                          value: option.id,
-                          child: Text(option.label(l)),
-                        ),
-                      )
-                      .toList(growable: false),
+                  items: facilityItems,
                   onChanged: (value) => setState(() => _facility = value),
                   validator: (value) => value == null
                       ? l.tr('Choose a facility.', 'Choisis un établissement.')

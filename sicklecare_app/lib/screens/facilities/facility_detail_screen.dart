@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../models/healthcare_facility.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/section_card.dart';
+import '../care/appointment_request_screen.dart';
 
 /// Controls the presentation state of [FacilityDetailScreen] while a facility
 /// record is being fetched by the app's future data layer.
@@ -117,6 +118,13 @@ class FacilityDetailScreen extends StatelessWidget {
             facility: facility,
             onCall: () => _call(context),
             onDirections: () => _directions(context),
+            onRequestAppointment: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => AppointmentRequestScreen(
+                  initialFacilityName: facility.name,
+                ),
+              ),
+            ),
             onEmail: facility.email == null ? null : () => _email(context),
             onWebsite:
                 facility.website == null ? null : () => _website(context),
@@ -130,6 +138,7 @@ class _FacilityDetailContent extends StatelessWidget {
   final HealthcareFacility facility;
   final VoidCallback onCall;
   final VoidCallback onDirections;
+  final VoidCallback onRequestAppointment;
   final VoidCallback? onEmail;
   final VoidCallback? onWebsite;
 
@@ -137,6 +146,7 @@ class _FacilityDetailContent extends StatelessWidget {
     required this.facility,
     required this.onCall,
     required this.onDirections,
+    required this.onRequestAppointment,
     this.onEmail,
     this.onWebsite,
   });
@@ -163,6 +173,7 @@ class _FacilityDetailContent extends StatelessWidget {
           facility: facility,
           onCall: onCall,
           onDirections: onDirections,
+          onRequestAppointment: onRequestAppointment,
           onEmail: onEmail,
           onWebsite: onWebsite,
         );
@@ -908,6 +919,7 @@ class _ContactPanel extends StatelessWidget {
   final HealthcareFacility facility;
   final VoidCallback onCall;
   final VoidCallback onDirections;
+  final VoidCallback onRequestAppointment;
   final VoidCallback? onEmail;
   final VoidCallback? onWebsite;
 
@@ -915,6 +927,7 @@ class _ContactPanel extends StatelessWidget {
     required this.facility,
     required this.onCall,
     required this.onDirections,
+    required this.onRequestAppointment,
     this.onEmail,
     this.onWebsite,
   });
@@ -984,6 +997,13 @@ class _ContactPanel extends StatelessWidget {
             onPressed: onDirections,
             icon: const Icon(Icons.directions_outlined),
             label: const Text('Get directions'),
+          ),
+          const SizedBox(height: 9),
+          OutlinedButton.icon(
+            key: const Key('facility-request-appointment'),
+            onPressed: onRequestAppointment,
+            icon: const Icon(Icons.calendar_month_outlined),
+            label: const Text('Prepare request'),
           ),
         ],
       ),

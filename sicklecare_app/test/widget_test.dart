@@ -960,6 +960,56 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('Contact & hours', skipOffstage: false), findsOneWidget);
+
+    final prepareRequest =
+        find.byKey(const Key('facility-request-appointment'));
+    await tester.scrollUntilVisible(
+      prepareRequest,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(prepareRequest, findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('facility detail preselects a local appointment request',
+      (tester) async {
+    final provider = CareUiProvider(autoLoad: false);
+    await provider.load();
+    final facility = provider.facilities.first;
+    await tester.pumpWidget(
+      previewApp(
+        FacilityDetailScreen(facility: facility),
+        provider: provider,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final prepareRequest =
+        find.byKey(const Key('facility-request-appointment'));
+    await tester.scrollUntilVisible(
+      prepareRequest,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.ensureVisible(prepareRequest);
+    await tester.pumpAndSettle();
+    await tester.tap(prepareRequest);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(AppointmentRequestScreen), findsOneWidget);
+    await tester.tap(find.byKey(const Key('appointment-request-cta')));
+    await tester.pumpAndSettle();
+    expect(find.text('Preferred facility'), findsOneWidget);
+    expect(find.text(facility.name), findsOneWidget);
+
+    final submit = find.byKey(const Key('appointment-request-submit'));
+    await tester.ensureVisible(submit);
+    await tester.tap(submit);
+    await tester.pumpAndSettle();
+    expect(find.text('Choose a facility.'), findsNothing);
+    expect(find.text('Choose a care team.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('verification and emergency states present safety guidance',
