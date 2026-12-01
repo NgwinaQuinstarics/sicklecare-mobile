@@ -1220,6 +1220,47 @@ void main() {
   });
 
   testWidgets(
+      'emergency information and care directory stay usable in French on a narrow phone',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(320, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final provider = CareUiProvider(autoLoad: false);
+    await provider.load();
+
+    await tester.pumpWidget(
+      previewApp(
+        const EmergencyInformationScreen(),
+        provider: provider,
+        locale: const Locale('fr'),
+        textScaler: TextScaler.linear(1.3),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Informations d’urgence'), findsOneWidget);
+    expect(find.text('Carte d’urgence', skipOffstage: false), findsOneWidget);
+
+    final directoryButton = find.widgetWithText(
+      OutlinedButton,
+      'Trouver des soins pouvant gérer une urgence',
+    );
+    await tester.dragUntilVisible(
+      directoryButton,
+      find.byKey(const Key('emergency-information-list')),
+      const Offset(0, -300),
+    );
+    await tester.ensureVisible(directoryButton);
+    await tester.pumpAndSettle();
+    await tester.tap(directoryButton);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(FacilitiesScreen), findsOneWidget);
+    expect(find.text('Trouver des soins'), findsOneWidget);
+    expect(find.text('Soins à proximité de'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
       'credential submission stays usable with larger text on a narrow phone',
       (tester) async {
     await tester.binding.setSurfaceSize(const Size(320, 800));
