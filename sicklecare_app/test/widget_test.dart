@@ -892,6 +892,87 @@ void main() {
   });
 
   testWidgets(
+      'medication and hydration stay usable in French on a narrow phone',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(320, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final provider = CareUiProvider(autoLoad: false);
+    await provider.load();
+
+    await tester.pumpWidget(
+      previewApp(
+        const MedicationHydrationScreen(),
+        provider: provider,
+        locale: const Locale('fr'),
+        textScaler: TextScaler.linear(1.3),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Médicaments et hydratation'), findsOneWidget);
+    expect(find.text('Hydratation du jour'), findsOneWidget);
+
+    final reminderSwitch = find.byKey(const Key('hydration-reminder-switch'));
+    await tester.dragUntilVisible(
+      reminderSwitch,
+      find.byType(Scrollable).first,
+      const Offset(0, -300),
+    );
+    await tester.ensureVisible(reminderSwitch);
+    await tester.pumpAndSettle();
+    expect(find.text('Toutes les 2 heures dans cet aperçu'), findsOneWidget);
+    await tester.tap(reminderSwitch);
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Mis en pause pour cette session d’aperçu'),
+      findsOneWidget,
+    );
+
+    await tester.tap(reminderSwitch);
+    await tester.pumpAndSettle();
+    final intervalButton = find.byKey(const Key('hydration-reminder-interval'));
+    await tester.ensureVisible(intervalButton);
+    await tester.tap(intervalButton);
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Programmation du rappel d’hydratation'),
+      findsOneWidget,
+    );
+    final threeHours = find.byKey(const Key('hydration-reminder-3h'));
+    await tester.ensureVisible(threeHours);
+    await tester.pumpAndSettle();
+    await tester.tap(threeHours);
+    await tester.pumpAndSettle();
+    expect(find.text('Toutes les 3 heures dans cet aperçu'), findsOneWidget);
+
+    final skippedButton = find.byKey(
+      Key('medication-dose-${provider.activeMedications.first.id}-skipped'),
+    );
+    await tester.dragUntilVisible(
+      skippedButton,
+      find.byType(Scrollable).first,
+      const Offset(0, -300),
+    );
+    await tester.ensureVisible(skippedButton);
+    await tester.pumpAndSettle();
+    expect(
+      find.descendant(of: skippedButton, matching: find.text('Ignorée')),
+      findsOneWidget,
+    );
+    await tester.tap(skippedButton);
+    await tester.pump(const Duration(milliseconds: 250));
+    expect(
+      provider.timeline.any(
+        (event) =>
+            event.title ==
+            '${provider.activeMedications.first.name} marked as skipped',
+      ),
+      isTrue,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
       'professional profile stays usable with larger text on a narrow phone',
       (tester) async {
     await tester.binding.setSurfaceSize(const Size(320, 800));

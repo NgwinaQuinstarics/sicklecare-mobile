@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../l10n/strings.dart';
 import '../../models/health_tracking.dart';
 import '../../providers/care_ui_provider.dart';
 import '../../widgets/empty_state.dart';
@@ -17,55 +18,68 @@ class MedicationHydrationScreen extends StatelessWidget {
     final interval = await showModalBottomSheet<int>(
       context: context,
       isScrollControlled: true,
-      builder: (sheetContext) => SafeArea(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(
-            maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.85,
-          ),
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(18, 18, 18, 20),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Hydration reminder schedule',
-                  style: Theme.of(sheetContext).textTheme.titleLarge,
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  'Choose how often this UI preview would remind you. This does not create a device notification.',
-                  style: TextStyle(
-                    color: Theme.of(sheetContext).colorScheme.onSurfaceVariant,
+      builder: (sheetContext) {
+        final l = sheetContext.l10n;
+        return SafeArea(
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.85,
+            ),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(18, 18, 18, 20),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l.tr(
+                      'Hydration reminder schedule',
+                      'Programmation du rappel d’hydratation',
+                    ),
+                    style: Theme.of(sheetContext).textTheme.titleLarge,
                   ),
-                ),
-                const SizedBox(height: 18),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (final hours in const [1, 2, 3, 4])
-                      ChoiceChip(
-                        key: Key('hydration-reminder-${hours}h'),
-                        label: Text(_hydrationIntervalLabel(hours)),
-                        selected: care.hydrationReminderIntervalHours == hours,
-                        onSelected: (_) => Navigator.pop(sheetContext, hours),
-                      ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: TextButton(
-                    onPressed: () => Navigator.pop(sheetContext),
-                    child: const Text('Cancel'),
+                  const SizedBox(height: 6),
+                  Text(
+                    l.tr(
+                      'Choose how often this UI preview would remind you. This does not create a device notification.',
+                      'Choisis la fréquence des rappels dans cet aperçu. Cela ne crée pas de notification sur l’appareil.',
+                    ),
+                    style: TextStyle(
+                      color:
+                          Theme.of(sheetContext).colorScheme.onSurfaceVariant,
+                    ),
                   ),
-                ),
-              ],
+                  const SizedBox(height: 18),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final hours in const [1, 2, 3, 4])
+                        ChoiceChip(
+                          key: Key('hydration-reminder-${hours}h'),
+                          label: Text(
+                            _hydrationIntervalLabel(sheetContext, hours),
+                          ),
+                          selected:
+                              care.hydrationReminderIntervalHours == hours,
+                          onSelected: (_) => Navigator.pop(sheetContext, hours),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: TextButton(
+                      onPressed: () => Navigator.pop(sheetContext),
+                      child: Text(l.tr('Cancel', 'Annuler')),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
 
     if (interval != null && context.mounted) {
@@ -75,7 +89,10 @@ class MedicationHydrationScreen extends StatelessWidget {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Hydration reminder set to ${_hydrationIntervalLabel(interval).toLowerCase()} in this preview.',
+            context.l10n.tr(
+              'Hydration reminder set to ${_hydrationIntervalLabel(context, interval).toLowerCase()} in this preview.',
+              'Rappel d’hydratation réglé sur ${_hydrationIntervalLabel(context, interval).toLowerCase()} dans cet aperçu.',
+            ),
           ),
         ),
       );
@@ -90,88 +107,99 @@ class MedicationHydrationScreen extends StatelessWidget {
     final medication = await showModalBottomSheet<MedicationPlan>(
       context: context,
       isScrollControlled: true,
-      builder: (sheetContext) => Padding(
-        padding: EdgeInsets.only(
-          left: 18,
-          right: 18,
-          top: 18,
-          bottom: MediaQuery.viewInsetsOf(sheetContext).bottom + 20,
-        ),
-        child: Form(
-          key: formKey,
-          child: SingleChildScrollView(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Add medication preview',
-                  style: Theme.of(sheetContext).textTheme.titleLarge,
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  'This creates a temporary card only. Follow a clinician’s prescription and care plan.',
-                  style: TextStyle(
-                    color: Theme.of(sheetContext).colorScheme.onSurfaceVariant,
+      builder: (sheetContext) {
+        final l = sheetContext.l10n;
+        return Padding(
+          padding: EdgeInsets.only(
+            left: 18,
+            right: 18,
+            top: 18,
+            bottom: MediaQuery.viewInsetsOf(sheetContext).bottom + 20,
+          ),
+          child: Form(
+            key: formKey,
+            child: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l.tr('Add medication preview', 'Ajouter un médicament'),
+                    style: Theme.of(sheetContext).textTheme.titleLarge,
                   ),
-                ),
-                const SizedBox(height: 16),
-                TextFormField(
-                  controller: name,
-                  textCapitalization: TextCapitalization.words,
-                  decoration: const InputDecoration(
-                    labelText: 'Medication name',
-                    prefixIcon: Icon(Icons.medication_outlined),
+                  const SizedBox(height: 6),
+                  Text(
+                    l.tr(
+                      'This creates a temporary card only. Follow a clinician’s prescription and care plan.',
+                      'Cela crée uniquement une carte temporaire. Suis toujours l’ordonnance et le plan de soins de ton clinicien.',
+                    ),
+                    style: TextStyle(
+                      color:
+                          Theme.of(sheetContext).colorScheme.onSurfaceVariant,
+                    ),
                   ),
-                  validator: (value) => value == null || value.trim().isEmpty
-                      ? 'Enter a medication name.'
-                      : null,
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  controller: dosage,
-                  decoration: const InputDecoration(
-                    labelText: 'Dose',
-                    hintText: 'e.g. 500 mg',
-                    prefixIcon: Icon(Icons.scale_outlined),
+                  const SizedBox(height: 16),
+                  TextFormField(
+                    controller: name,
+                    textCapitalization: TextCapitalization.words,
+                    decoration: InputDecoration(
+                      labelText: l.tr('Medication name', 'Nom du médicament'),
+                      prefixIcon: const Icon(Icons.medication_outlined),
+                    ),
+                    validator: (value) => value == null || value.trim().isEmpty
+                        ? l.tr(
+                            'Enter a medication name.',
+                            'Saisis le nom du médicament.',
+                          )
+                        : null,
                   ),
-                  validator: (value) => value == null || value.trim().isEmpty
-                      ? 'Enter a dose.'
-                      : null,
-                ),
-                const SizedBox(height: 12),
-                TextFormField(
-                  controller: schedule,
-                  decoration: const InputDecoration(
-                    labelText: 'Schedule',
-                    hintText: 'e.g. Every morning',
-                    prefixIcon: Icon(Icons.schedule_outlined),
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: dosage,
+                    decoration: InputDecoration(
+                      labelText: l.tr('Dose', 'Dose'),
+                      hintText: l.tr('e.g. 500 mg', 'ex. 500 mg'),
+                      prefixIcon: const Icon(Icons.scale_outlined),
+                    ),
+                    validator: (value) => value == null || value.trim().isEmpty
+                        ? l.tr('Enter a dose.', 'Saisis une dose.')
+                        : null,
                   ),
-                  validator: (value) => value == null || value.trim().isEmpty
-                      ? 'Enter a schedule.'
-                      : null,
-                ),
-                const SizedBox(height: 18),
-                FilledButton(
-                  onPressed: () {
-                    if (!(formKey.currentState?.validate() ?? false)) return;
-                    Navigator.pop(
-                      sheetContext,
-                      MedicationPlan(
-                        id: 'preview-medication-${DateTime.now().millisecondsSinceEpoch}',
-                        name: name.text.trim(),
-                        dosage: dosage.text.trim(),
-                        scheduleLabel: schedule.text.trim(),
-                      ),
-                    );
-                  },
-                  child: const Text('Add medication'),
-                ),
-              ],
+                  const SizedBox(height: 12),
+                  TextFormField(
+                    controller: schedule,
+                    decoration: InputDecoration(
+                      labelText: l.tr('Schedule', 'Horaire'),
+                      hintText: l.tr('e.g. Every morning', 'ex. Chaque matin'),
+                      prefixIcon: const Icon(Icons.schedule_outlined),
+                    ),
+                    validator: (value) => value == null || value.trim().isEmpty
+                        ? l.tr('Enter a schedule.', 'Saisis un horaire.')
+                        : null,
+                  ),
+                  const SizedBox(height: 18),
+                  FilledButton(
+                    onPressed: () {
+                      if (!(formKey.currentState?.validate() ?? false)) return;
+                      Navigator.pop(
+                        sheetContext,
+                        MedicationPlan(
+                          id: 'preview-medication-${DateTime.now().millisecondsSinceEpoch}',
+                          name: name.text.trim(),
+                          dosage: dosage.text.trim(),
+                          scheduleLabel: schedule.text.trim(),
+                        ),
+                      );
+                    },
+                    child:
+                        Text(l.tr('Add medication', 'Ajouter le médicament')),
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
     name.dispose();
     dosage.dispose();
@@ -180,7 +208,14 @@ class MedicationHydrationScreen extends StatelessWidget {
       final didSave = context.read<CareUiProvider>().addMedication(medication);
       if (didSave) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Medication added to this UI preview.')),
+          SnackBar(
+            content: Text(
+              context.l10n.tr(
+                'Medication added to this UI preview.',
+                'Médicament ajouté à cet aperçu.',
+              ),
+            ),
+          ),
         );
       }
     }
@@ -188,15 +223,17 @@ class MedicationHydrationScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final care = context.watch<CareUiProvider>();
     final progress = care.hydrationProgress.clamp(0.0, 1.0).toDouble();
     final cs = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Medicines & hydration'),
+        title:
+            Text(l.tr('Medicines & hydration', 'Médicaments et hydratation')),
         actions: [
           IconButton(
-            tooltip: 'Add medication',
+            tooltip: l.tr('Add medication', 'Ajouter un médicament'),
             onPressed: () => _addMedication(context),
             icon: const Icon(Icons.add),
           ),
@@ -213,9 +250,11 @@ class MedicationHydrationScreen extends StatelessWidget {
               children: [
                 StatusBanner(
                   tone: StatusBannerTone.info,
-                  title: 'Reminder preview',
-                  message:
-                      'Medication cards and completion actions are mock UI only. They do not replace prescriptions or send notifications from this new flow.',
+                  title: l.tr('Reminder preview', 'Aperçu des rappels'),
+                  message: l.tr(
+                    'Medication cards and completion actions are mock UI only. They do not replace prescriptions or send notifications from this new flow.',
+                    'Les cartes de médicaments et les actions de suivi sont uniquement une démonstration. Elles ne remplacent pas les ordonnances et n’envoient pas de notifications.',
+                  ),
                 ),
                 const SizedBox(height: 16),
                 SectionCard(
@@ -240,7 +279,8 @@ class MedicationHydrationScreen extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Today’s hydration',
+                                  l.tr('Today’s hydration',
+                                      'Hydratation du jour'),
                                   style: Theme.of(context)
                                       .textTheme
                                       .titleMedium
@@ -250,7 +290,10 @@ class MedicationHydrationScreen extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  '${care.hydrationTodayMl} ml of ${care.hydrationGoalMl} ml goal',
+                                  l.tr(
+                                    '${care.hydrationTodayMl} ml of ${care.hydrationGoalMl} ml goal',
+                                    '${care.hydrationTodayMl} ml sur un objectif de ${care.hydrationGoalMl} ml',
+                                  ),
                                   style: TextStyle(color: cs.onSurfaceVariant),
                                 ),
                               ],
@@ -289,7 +332,11 @@ class MedicationHydrationScreen extends StatelessWidget {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
                                       content: Text(
-                                          '$amount ml added to the preview.'),
+                                        l.tr(
+                                          '$amount ml added to the preview.',
+                                          '$amount ml ajoutés à l’aperçu.',
+                                        ),
+                                      ),
                                     ),
                                   );
                                 }
@@ -303,11 +350,19 @@ class MedicationHydrationScreen extends StatelessWidget {
                       SwitchListTile.adaptive(
                         key: const Key('hydration-reminder-switch'),
                         contentPadding: EdgeInsets.zero,
-                        title: const Text('Hydration reminder'),
+                        title: Text(
+                          l.tr('Hydration reminder', 'Rappel d’hydratation'),
+                        ),
                         subtitle: Text(
                           care.hydrationReminderEnabled
-                              ? '${_hydrationIntervalLabel(care.hydrationReminderIntervalHours)} in this UI preview'
-                              : 'Paused for this UI preview session',
+                              ? l.tr(
+                                  '${_hydrationIntervalLabel(context, care.hydrationReminderIntervalHours)} in this UI preview',
+                                  '${_hydrationIntervalLabel(context, care.hydrationReminderIntervalHours)} dans cet aperçu',
+                                )
+                              : l.tr(
+                                  'Paused for this UI preview session',
+                                  'Mis en pause pour cette session d’aperçu',
+                                ),
                         ),
                         value: care.hydrationReminderEnabled,
                         onChanged: care.setHydrationReminderEnabled,
@@ -320,7 +375,9 @@ class MedicationHydrationScreen extends StatelessWidget {
                             onPressed: () =>
                                 _configureHydrationReminder(context),
                             icon: const Icon(Icons.schedule_outlined),
-                            label: const Text('Change interval'),
+                            label: Text(
+                              l.tr('Change interval', 'Modifier l’intervalle'),
+                            ),
                           ),
                         ),
                     ],
@@ -331,7 +388,7 @@ class MedicationHydrationScreen extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        'Medication plan',
+                        l.tr('Medication plan', 'Plan de médicaments'),
                         style: Theme.of(context).textTheme.titleLarge?.copyWith(
                               fontWeight: FontWeight.w700,
                             ),
@@ -340,17 +397,22 @@ class MedicationHydrationScreen extends StatelessWidget {
                     TextButton.icon(
                       onPressed: () => _addMedication(context),
                       icon: const Icon(Icons.add),
-                      label: const Text('Add'),
+                      label: Text(l.tr('Add', 'Ajouter')),
                     ),
                   ],
                 ),
                 const SizedBox(height: 8),
                 if (care.activeMedications.isEmpty)
-                  const EmptyState(
+                  EmptyState(
                     icon: Icons.medication_outlined,
-                    title: 'No medications in this preview',
-                    subtitle:
-                        'Add a temporary medication card to review this interaction.',
+                    title: l.tr(
+                      'No medications in this preview',
+                      'Aucun médicament dans cet aperçu',
+                    ),
+                    subtitle: l.tr(
+                      'Add a temporary medication card to review this interaction.',
+                      'Ajoute une carte de médicament temporaire pour consulter cette interaction.',
+                    ),
                   )
                 else
                   for (final medication in care.activeMedications) ...[
@@ -361,7 +423,10 @@ class MedicationHydrationScreen extends StatelessWidget {
                   const SizedBox(height: 16),
                   StatusBanner(
                     tone: StatusBannerTone.error,
-                    title: 'Could not update preview',
+                    title: l.tr(
+                      'Could not update preview',
+                      'Impossible de mettre à jour l’aperçu',
+                    ),
                     message: care.errorMessage,
                   ),
                 ],
@@ -374,8 +439,30 @@ class MedicationHydrationScreen extends StatelessWidget {
   }
 }
 
-String _hydrationIntervalLabel(int hours) {
-  return hours == 1 ? 'Every hour' : 'Every $hours hours';
+String _hydrationIntervalLabel(BuildContext context, int hours) {
+  final l = context.l10n;
+  if (hours == 1) return l.tr('Every hour', 'Toutes les heures');
+  return l.tr('Every $hours hours', 'Toutes les $hours heures');
+}
+
+String _doseStatusLabel(BuildContext context, MedicationDoseStatus status) {
+  final l = context.l10n;
+  return switch (status) {
+    MedicationDoseStatus.taken => l.tr('Taken', 'Prise'),
+    MedicationDoseStatus.skipped => l.tr('Skipped', 'Ignorée'),
+    MedicationDoseStatus.missed => l.tr('Missed', 'Manquée'),
+  };
+}
+
+String _doseStatusRecordedMessage(
+  BuildContext context,
+  MedicationDoseStatus status,
+) {
+  final label = _doseStatusLabel(context, status);
+  return context.l10n.tr(
+    '$label recorded in this preview.',
+    'Statut « $label » enregistré dans cet aperçu.',
+  );
 }
 
 class _MedicationCard extends StatelessWidget {
@@ -387,6 +474,7 @@ class _MedicationCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final care = context.read<CareUiProvider>();
     final cs = Theme.of(context).colorScheme;
+    final l = context.l10n;
     return SectionCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -423,7 +511,10 @@ class _MedicationCard extends StatelessWidget {
                 ),
               ),
               IconButton(
-                tooltip: 'Remove medication preview',
+                tooltip: l.tr(
+                  'Remove medication preview',
+                  'Retirer ce médicament de l’aperçu',
+                ),
                 onPressed: () => care.removeMedication(medication.id),
                 icon: const Icon(Icons.close_outlined),
               ),
@@ -439,18 +530,24 @@ class _MedicationCard extends StatelessWidget {
           const SizedBox(height: 10),
           SwitchListTile.adaptive(
             contentPadding: EdgeInsets.zero,
-            title: const Text('Reminder preview'),
+            title: Text(l.tr('Reminder preview', 'Aperçu des rappels')),
             subtitle: Text(
               medication.reminderEnabled
-                  ? 'Shown as enabled for this session'
-                  : 'Shown as paused for this session',
+                  ? l.tr(
+                      'Shown as enabled for this session',
+                      'Indiqué comme actif pour cette session',
+                    )
+                  : l.tr(
+                      'Shown as paused for this session',
+                      'Indiqué comme mis en pause pour cette session',
+                    ),
             ),
             value: medication.reminderEnabled,
             onChanged: (_) => care.toggleMedicationReminder(medication.id),
           ),
           const SizedBox(height: 8),
           Text(
-            'Dose status',
+            l.tr('Dose status', 'État de la dose'),
             style: Theme.of(context).textTheme.labelLarge?.copyWith(
                   fontWeight: FontWeight.w700,
                 ),
@@ -468,8 +565,9 @@ class _MedicationCard extends StatelessWidget {
                     care.recordMedicationDose(medication.id, status);
                     ScaffoldMessenger.of(context).showSnackBar(
                       SnackBar(
-                        content:
-                            Text('${status.label} recorded in this preview.'),
+                        content: Text(
+                          _doseStatusRecordedMessage(context, status),
+                        ),
                       ),
                     );
                   },
@@ -487,7 +585,7 @@ class _MedicationCard extends StatelessWidget {
               ),
             ),
             icon: const Icon(Icons.history_outlined),
-            label: const Text('View history'),
+            label: Text(l.tr('View history', 'Voir l’historique')),
           ),
         ],
       ),
@@ -517,14 +615,14 @@ class _DoseStatusButton extends StatelessWidget {
       return FilledButton.tonalIcon(
         onPressed: onPressed,
         icon: Icon(icon),
-        label: Text(status.label),
+        label: Text(_doseStatusLabel(context, status)),
       );
     }
 
     return OutlinedButton.icon(
       onPressed: onPressed,
       icon: Icon(icon),
-      label: Text(status.label),
+      label: Text(_doseStatusLabel(context, status)),
     );
   }
 }
