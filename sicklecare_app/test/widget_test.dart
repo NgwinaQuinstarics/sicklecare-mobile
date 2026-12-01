@@ -1497,6 +1497,76 @@ void main() {
     );
   });
 
+  test('warrior preview drafts survive a fixture refresh', () async {
+    final provider = CareUiProvider(autoLoad: false);
+    await provider.load();
+
+    final profile = provider.warriorProfile!;
+    provider.updateWarriorProfile(
+      profile.copyWith(careNotes: 'Keep this local preview note.'),
+    );
+    const medication = MedicationPlan(
+      id: 'session-medication',
+      name: 'Preview medicine',
+      dosage: '5 mg',
+      scheduleLabel: 'Morning',
+    );
+    expect(provider.addMedication(medication), isTrue);
+    provider.toggleMedicationReminder(medication.id);
+
+    final startedAt = DateTime(2026, 12, 1, 8);
+    final endedAt = DateTime(2026, 12, 1, 9);
+    expect(
+      provider.addPainCrisis(
+        PainCrisis(
+          id: 'session-crisis',
+          startedAt: startedAt,
+          intensity: 6,
+          symptoms: const ['Fatigue'],
+          affectedAreas: const ['Legs'],
+        ),
+      ),
+      isTrue,
+    );
+    provider.endPainCrisis('session-crisis', endedAt);
+
+    final hydrationBefore = provider.hydrationTodayMl;
+    expect(provider.logHydration(300, occurredAt: endedAt), isTrue);
+    provider.addTimelineEvent(
+      HealthTimelineEvent(
+        id: 'session-note',
+        occurredAt: endedAt,
+        type: HealthTimelineEventType.note,
+        title: 'Preview note',
+      ),
+    );
+
+    await provider.load(force: true);
+
+    expect(
+      provider.warriorProfile?.careNotes,
+      'Keep this local preview note.',
+    );
+    final refreshedMedication = provider.medications.firstWhere(
+      (item) => item.id == medication.id,
+    );
+    expect(refreshedMedication.reminderEnabled, isFalse);
+    final refreshedCrisis = provider.painCrises.firstWhere(
+      (item) => item.id == 'session-crisis',
+    );
+    expect(refreshedCrisis.endedAt, endedAt);
+    expect(provider.hydrationTodayMl, hydrationBefore + 300);
+    expect(
+      provider.timeline.map((event) => event.id),
+      containsAll(<String>[
+        'crisis-session-crisis',
+        'crisis-ended-session-crisis',
+        'hydration-${endedAt.millisecondsSinceEpoch}',
+        'session-note',
+      ]),
+    );
+  });
+
   test('clinician preview state survives a fixture load', () async {
     const profile = DoctorProfile(
       id: 'new-clinician',

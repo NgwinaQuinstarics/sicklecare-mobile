@@ -14,6 +14,8 @@ import '../models/warrior_health_profile.dart';
 /// This provider intentionally has no Firebase, Hive, HTTP, or location
 /// dependencies. Screens can use it today with [MockCareUiRepository] and a
 /// real repository can be supplied after the app's data contracts are agreed.
+/// Changes made in a preview session remain available when fixture data is
+/// refreshed, but leave the device as soon as this provider is recreated.
 class CareUiProvider extends ChangeNotifier {
   CareUiProvider({CareUiRepository? repository, bool autoLoad = true})
       : _repository = repository ?? const MockCareUiRepository() {
@@ -32,12 +34,17 @@ class CareUiProvider extends ChangeNotifier {
   DoctorProfile? _doctorProfile;
   bool _hasCustomDoctorProfile = false;
   WarriorHealthProfile? _warriorProfile;
+  WarriorHealthProfile? _sessionWarriorProfile;
   List<HealthcareFacility> _facilities = [];
   List<MedicationPlan> _medications = [];
+  List<MedicationPlan>? _sessionMedications;
   List<PainCrisis> _painCrises = [];
+  List<PainCrisis>? _sessionPainCrises;
   List<AppointmentRequestPreview> _appointmentRequests = [];
   List<HealthTimelineEvent> _timeline = [];
+  List<HealthTimelineEvent> _sessionTimelineEvents = [];
   int _hydrationTodayMl = 0;
+  int? _sessionHydrationTodayMl;
   bool _hydrationReminderEnabled = true;
   int _hydrationReminderIntervalHours = 2;
 
@@ -121,17 +128,20 @@ class CareUiProvider extends ChangeNotifier {
       if (!_hasCustomDoctorProfile) {
         _doctorProfile = data.doctorProfile;
       }
-      _warriorProfile = data.warriorProfile;
+      _warriorProfile = _sessionWarriorProfile ?? data.warriorProfile;
       _facilities = List.of(data.facilities);
-      _medications = List.of(data.medications);
-      _painCrises = List.of(data.painCrises)
+      _medications = List.of(_sessionMedications ?? data.medications);
+      _painCrises = List.of(_sessionPainCrises ?? data.painCrises)
         ..sort((a, b) => b.startedAt.compareTo(a.startedAt));
       _timeline = List.of(data.timeline)
         ..sort((a, b) => b.occurredAt.compareTo(a.occurredAt));
+      for (final event in _sessionTimelineEvents) {
+        _addTimelineEvent(event);
+      }
       for (final request in _appointmentRequests) {
         _addTimelineEvent(_timelineEventForAppointmentRequest(request));
       }
-      _hydrationTodayMl = data.hydrationTodayMl;
+      _hydrationTodayMl = _sessionHydrationTodayMl ?? data.hydrationTodayMl;
       _selectedFacility = _facilityWithId(_selectedFacility?.id);
       _hasLoaded = true;
     } catch (_) {
@@ -184,6 +194,7 @@ class CareUiProvider extends ChangeNotifier {
 
   void updateWarriorProfile(WarriorHealthProfile profile) {
     _warriorProfile = profile;
+    _sessionWarriorProfile = profile;
     notifyListeners();
   }
 
@@ -193,6 +204,7 @@ class CareUiProvider extends ChangeNotifier {
       return;
     }
     _warriorProfile = profile.copyWith(emergencyContact: contact);
+    _sessionWarriorProfile = _warriorProfile;
     notifyListeners();
   }
 
@@ -327,6 +339,7 @@ class CareUiProvider extends ChangeNotifier {
       medication,
       ..._medications.where((item) => item.id != medication.id),
     ];
+    _sessionMedications = List.of(_medications);
     _errorMessage = null;
     notifyListeners();
     return true;
@@ -342,6 +355,7 @@ class CareUiProvider extends ChangeNotifier {
               : medication,
         )
         .toList();
+    _sessionMedications = List.of(_medications);
     notifyListeners();
   }
 
@@ -353,6 +367,7 @@ class CareUiProvider extends ChangeNotifier {
               : medication,
         )
         .toList();
+    _sessionMedications = List.of(_medications);
     notifyListeners();
   }
 
@@ -360,6 +375,7 @@ class CareUiProvider extends ChangeNotifier {
     final countBefore = _medications.length;
     _medications.removeWhere((medication) => medication.id == medicationId);
     if (_medications.length != countBefore) {
+      _sessionMedications = List.of(_medications);
       notifyListeners();
     }
   }
@@ -385,7 +401,7 @@ class CareUiProvider extends ChangeNotifier {
       return;
     }
     final timestamp = occurredAt ?? DateTime.now();
-    _addTimelineEvent(
+    _addSessionTimelineEvent(
       HealthTimelineEvent(
         id: 'medication-${status.name}-$medicationId-${timestamp.microsecondsSinceEpoch}',
         occurredAt: timestamp,
@@ -411,7 +427,8 @@ class CareUiProvider extends ChangeNotifier {
       crisis,
       ..._painCrises.where((item) => item.id != crisis.id),
     ]..sort((a, b) => b.startedAt.compareTo(a.startedAt));
-    _addTimelineEvent(
+    _sessionPainCrises = List.of(_painCrises);
+    _addSessionTimelineEvent(
       HealthTimelineEvent(
         id: 'crisis-${crisis.id}',
         occurredAt: crisis.startedAt,
@@ -444,7 +461,8 @@ class CareUiProvider extends ChangeNotifier {
               : crisis,
         )
         .toList();
-    _addTimelineEvent(
+    _sessionPainCrises = List.of(_painCrises);
+    _addSessionTimelineEvent(
       HealthTimelineEvent(
         id: 'crisis-ended-${crisis.id}',
         occurredAt: endedAt,
@@ -458,7 +476,7 @@ class CareUiProvider extends ChangeNotifier {
   }
 
   void addTimelineEvent(HealthTimelineEvent event) {
-    _addTimelineEvent(event);
+    _addSessionTimelineEvent(event);
     notifyListeners();
   }
 
@@ -482,7 +500,8 @@ class CareUiProvider extends ChangeNotifier {
     }
     final time = occurredAt ?? DateTime.now();
     _hydrationTodayMl += millilitres;
-    _addTimelineEvent(
+    _sessionHydrationTodayMl = _hydrationTodayMl;
+    _addSessionTimelineEvent(
       HealthTimelineEvent(
         id: 'hydration-${time.millisecondsSinceEpoch}',
         occurredAt: time,
@@ -499,6 +518,14 @@ class CareUiProvider extends ChangeNotifier {
   void _addTimelineEvent(HealthTimelineEvent event) {
     _timeline = [event, ..._timeline.where((item) => item.id != event.id)]
       ..sort((a, b) => b.occurredAt.compareTo(a.occurredAt));
+  }
+
+  void _addSessionTimelineEvent(HealthTimelineEvent event) {
+    _sessionTimelineEvents = [
+      event,
+      ..._sessionTimelineEvents.where((item) => item.id != event.id),
+    ]..sort((a, b) => b.occurredAt.compareTo(a.occurredAt));
+    _addTimelineEvent(event);
   }
 
   HealthTimelineEvent _timelineEventForAppointmentRequest(
