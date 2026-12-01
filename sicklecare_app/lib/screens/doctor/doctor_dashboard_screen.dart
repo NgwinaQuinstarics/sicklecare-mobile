@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../l10n/strings.dart';
 import '../../models/doctor_profile.dart';
 import '../../providers/care_ui_provider.dart';
 import '../../widgets/empty_state.dart';
@@ -69,6 +70,7 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final l = context.l10n;
     final care = context.watch<CareUiProvider>();
     final previewProfile = care.doctorProfile;
     final doctorName = previewProfile?.fullName ?? widget.doctorName;
@@ -81,20 +83,21 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
     final isAvailable = previewProfile?.isAvailable ?? _isAvailable;
     final hour = TimeOfDay.now().hour;
     final greeting = hour < 12
-        ? 'Good morning'
+        ? l.tr('Good morning', 'Bonjour')
         : hour < 18
-            ? 'Good afternoon'
-            : 'Good evening';
+            ? l.tr('Good afternoon', 'Bon après-midi')
+            : l.tr('Good evening', 'Bonsoir');
+    final days = l.fr ? const ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven'] : _days;
     final nameWithoutTitle = doctorName
         .replaceFirst(RegExp(r'^Dr\.?\s*', caseSensitive: false), '')
         .trim();
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Care workspace'),
+        title: Text(l.tr('Care workspace', 'Espace de soins')),
         actions: [
           IconButton(
-            tooltip: 'Verification status',
+            tooltip: l.tr('Verification status', 'Statut de vérification'),
             icon: Badge(
               isLabelVisible:
                   verificationStatus != DoctorVerificationStatus.approved,
@@ -104,7 +107,7 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
             onPressed: () => _openVerification(verificationStatus, credentials),
           ),
           IconButton(
-            tooltip: 'Professional profile',
+            tooltip: l.tr('Professional profile', 'Profil professionnel'),
             icon: const Icon(Icons.account_circle_outlined),
             onPressed: () => _openProfile(
               doctorName: doctorName,
@@ -115,7 +118,7 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
             ),
           ),
           IconButton(
-            tooltip: 'Settings and account',
+            tooltip: l.tr('Settings and account', 'Réglages et compte'),
             icon: const Icon(Icons.settings_outlined),
             onPressed: () => Navigator.of(context).push(
               MaterialPageRoute(builder: (_) => const SettingsScreen()),
@@ -166,11 +169,14 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
                     ],
                   ),
                   const SizedBox(height: 16),
-                  const StatusBanner(
+                  StatusBanner(
                     tone: StatusBannerTone.info,
-                    title: 'Clinician workspace preview',
-                    message:
-                        'Profile, availability, credentials and verification are session-only UI data. No documents are uploaded or reviewed from this screen yet.',
+                    title: l.tr('Clinician workspace preview',
+                        'Aperçu de l’espace clinicien'),
+                    message: l.tr(
+                      'Profile, availability, credentials and verification are session-only UI data. No documents are uploaded or reviewed from this screen yet.',
+                      'Le profil, la disponibilité, les justificatifs et la vérification sont des données d’interface temporaires. Aucun document n’est encore envoyé ni examiné depuis cet écran.',
+                    ),
                   ),
                   const SizedBox(height: 18),
                   DoctorStatusBanner(
@@ -209,16 +215,24 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
                             children: [
                               Text(
                                 isAvailable
-                                    ? 'Accepting consultations'
-                                    : 'Not accepting consultations',
+                                    ? l.tr('Accepting consultations',
+                                        'Accepte les consultations')
+                                    : l.tr('Not accepting consultations',
+                                        'N’accepte pas les consultations'),
                                 style: tt.titleSmall
                                     ?.copyWith(fontWeight: FontWeight.w700),
                               ),
                               const SizedBox(height: 2),
                               Text(
                                 isAvailable
-                                    ? 'Your current availability is visible in this UI preview.'
-                                    : 'Turn this on when you are ready to receive requests.',
+                                    ? l.tr(
+                                        'Your current availability is visible in this UI preview.',
+                                        'Ta disponibilité actuelle est visible dans cet aperçu d’interface.',
+                                      )
+                                    : l.tr(
+                                        'Turn this on when you are ready to receive requests.',
+                                        'Active ceci lorsque tu es prêt à recevoir des demandes.',
+                                      ),
                                 style: TextStyle(
                                     color: cs.onSurfaceVariant, fontSize: 12.5),
                               ),
@@ -236,8 +250,10 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
                               SnackBar(
                                 content: Text(
                                   value
-                                      ? 'You are marked as available.'
-                                      : 'You are marked as unavailable.',
+                                      ? l.tr('You are marked as available.',
+                                          'Tu es indiqué comme disponible.')
+                                      : l.tr('You are marked as unavailable.',
+                                          'Tu es indiqué comme indisponible.'),
                                 ),
                               ),
                             );
@@ -248,9 +264,14 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
                   ),
                   const SizedBox(height: 22),
                   DoctorSectionHeader(
-                    title: 'At a glance',
-                    subtitle: 'A privacy-respecting snapshot of your workday.',
-                    actionLabel: _isRefreshing ? 'Refreshing…' : 'Refresh',
+                    title: l.tr('At a glance', 'En un coup d’œil'),
+                    subtitle: l.tr(
+                      'A privacy-respecting snapshot of your workday.',
+                      'Un aperçu de ta journée de travail respectueux de la confidentialité.',
+                    ),
+                    actionLabel: _isRefreshing
+                        ? l.tr('Refreshing…', 'Actualisation…')
+                        : l.tr('Refresh', 'Actualiser'),
                     onAction: _isRefreshing ? null : _refresh,
                   ),
                   const SizedBox(height: 12),
@@ -270,30 +291,34 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
                         mainAxisExtent: columns == 4 ? 180 : 184,
                         children: [
                           DoctorMetricCard(
-                            label: 'Today’s sessions',
+                            label: l.tr(
+                                'Today’s sessions', 'Consultations du jour'),
                             value: '8',
-                            helper: '2 remaining',
+                            helper: l.tr('2 remaining', '2 restantes'),
                             icon: Icons.calendar_today_outlined,
                             onTap: _openAppointments,
                           ),
-                          const DoctorMetricCard(
-                            label: 'Care-plan reviews',
+                          DoctorMetricCard(
+                            label: l.tr('Care-plan reviews',
+                                'Relectures de plan de soins'),
                             value: '4',
-                            helper: 'Due this week',
+                            helper:
+                                l.tr('Due this week', 'À faire cette semaine'),
                             icon: Icons.fact_check_outlined,
                             color: Color(0xFF4966C5),
                           ),
-                          const DoctorMetricCard(
-                            label: 'Follow-ups',
+                          DoctorMetricCard(
+                            label: l.tr('Follow-ups', 'Suivis'),
                             value: '5',
-                            helper: 'Next 7 days',
+                            helper: l.tr('Next 7 days', 'Prochains 7 jours'),
                             icon: Icons.favorite_outline_rounded,
                             color: Color(0xFFB26A00),
                           ),
                           DoctorMetricCard(
-                            label: 'Profile score',
+                            label: l.tr('Profile score', 'Profil complété'),
                             value: '86%',
-                            helper: 'Add credentials',
+                            helper: l.tr(
+                                'Add credentials', 'Ajouter des justificatifs'),
                             icon: Icons.account_circle_outlined,
                             color: const Color(0xFF198754),
                             onTap: () => _openProfile(
@@ -313,14 +338,20 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
                     children: [
                       Expanded(
                         child: DoctorSectionHeader(
-                          title: 'Today’s schedule',
-                          subtitle: 'Use the calendar view for all sessions.',
+                          title: l.tr(
+                              'Today’s schedule', 'Planning d’aujourd’hui'),
+                          subtitle: l.tr(
+                            'Use the calendar view for all sessions.',
+                            'Utilise la vue calendrier pour toutes les consultations.',
+                          ),
                         ),
                       ),
                       IconButton(
                         tooltip: _showEmptySchedule
-                            ? 'Show sample schedule'
-                            : 'Preview empty state',
+                            ? l.tr('Show sample schedule',
+                                'Afficher le planning exemple')
+                            : l.tr(
+                                'Preview empty state', 'Afficher l’état vide'),
                         icon: Icon(
                           _showEmptySchedule
                               ? Icons.calendar_month_outlined
@@ -358,7 +389,7 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Text(
-                                  _days[index],
+                                  days[index],
                                   style: TextStyle(
                                     color: selected
                                         ? cs.onPrimary
@@ -388,13 +419,16 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
                     child: _showEmptySchedule
                         ? SectionCard(
                             key: const ValueKey('empty-schedule'),
-                            child: const SizedBox(
+                            child: SizedBox(
                               height: 185,
                               child: EmptyState(
                                 icon: Icons.event_available_outlined,
-                                title: 'No sessions on this day',
-                                subtitle:
-                                    'Your open time can be used for care-plan reviews or preparation.',
+                                title: l.tr('No sessions on this day',
+                                    'Aucune consultation ce jour'),
+                                subtitle: l.tr(
+                                  'Your open time can be used for care-plan reviews or preparation.',
+                                  'Ton temps libre peut servir aux relectures de plans de soins ou à la préparation.',
+                                ),
                               ),
                             ),
                           )
@@ -403,25 +437,31 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
                             onTap: _openAppointments,
                             padding: const EdgeInsets.all(8),
                             child: Column(
-                              children: const [
+                              children: [
                                 _ScheduleItem(
                                   time: '09:00',
-                                  title: 'New consultation',
-                                  detail: '30-minute appointment',
+                                  title: l.tr('New consultation',
+                                      'Nouvelle consultation'),
+                                  detail: l.tr('30-minute appointment',
+                                      'Consultation de 30 minutes'),
                                   color: Color(0xFF4966C5),
                                 ),
                                 Divider(height: 1),
                                 _ScheduleItem(
                                   time: '11:30',
-                                  title: 'Care-plan follow-up',
-                                  detail: '20-minute appointment',
+                                  title: l.tr('Care-plan follow-up',
+                                      'Suivi du plan de soins'),
+                                  detail: l.tr('20-minute appointment',
+                                      'Consultation de 20 minutes'),
                                   color: Color(0xFF198754),
                                 ),
                                 Divider(height: 1),
                                 _ScheduleItem(
                                   time: '15:00',
-                                  title: 'Clinical review',
-                                  detail: '30-minute appointment',
+                                  title:
+                                      l.tr('Clinical review', 'Revue clinique'),
+                                  detail: l.tr('30-minute appointment',
+                                      'Consultation de 30 minutes'),
                                   color: Color(0xFFB26A00),
                                 ),
                               ],
@@ -429,9 +469,12 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
                           ),
                   ),
                   const SizedBox(height: 24),
-                  const DoctorSectionHeader(
-                    title: 'Professional profile',
-                    subtitle: 'Keep your verification and credentials current.',
+                  DoctorSectionHeader(
+                    title: l.tr('Professional profile', 'Profil professionnel'),
+                    subtitle: l.tr(
+                      'Keep your verification and credentials current.',
+                      'Garde ta vérification et tes justificatifs à jour.',
+                    ),
                   ),
                   const SizedBox(height: 12),
                   Row(
@@ -439,7 +482,7 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
                       Expanded(
                         child: _DashboardAction(
                           icon: Icons.account_circle_outlined,
-                          title: 'View profile',
+                          title: l.tr('View profile', 'Voir le profil'),
                           onTap: () => _openProfile(
                             doctorName: doctorName,
                             specialty: specialty,
@@ -453,7 +496,7 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
                       Expanded(
                         child: _DashboardAction(
                           icon: Icons.upload_file_outlined,
-                          title: 'Credentials',
+                          title: l.tr('Credentials', 'Justificatifs'),
                           onTap: () => _openCredentials(verificationStatus),
                         ),
                       ),
@@ -464,13 +507,16 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
                     onPressed: () =>
                         _openVerification(verificationStatus, credentials),
                     icon: const Icon(Icons.verified_user_outlined),
-                    label: const Text('Review verification status'),
+                    label: Text(l.tr('Review verification status',
+                        'Consulter le statut de vérification')),
                   ),
                   const SizedBox(height: 24),
-                  const DoctorSectionHeader(
-                    title: 'Care directory',
-                    subtitle:
-                        'Find nearby facilities and services for care coordination.',
+                  DoctorSectionHeader(
+                    title: l.tr('Care directory', 'Répertoire de soins'),
+                    subtitle: l.tr(
+                      'Find nearby facilities and services for care coordination.',
+                      'Trouve des établissements et services proches pour coordonner les soins.',
+                    ),
                   ),
                   const SizedBox(height: 12),
                   SectionCard(
@@ -496,14 +542,18 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Browse care facilities',
+                                l.tr('Browse care facilities',
+                                    'Parcourir les établissements'),
                                 style: tt.titleSmall?.copyWith(
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
                               const SizedBox(height: 2),
                               Text(
-                                'Search services, opening hours and contact details.',
+                                l.tr(
+                                  'Search services, opening hours and contact details.',
+                                  'Recherche les services, horaires et coordonnées.',
+                                ),
                                 maxLines: 2,
                                 overflow: TextOverflow.ellipsis,
                                 style: TextStyle(
@@ -558,7 +608,10 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
               onRetry: care.retry,
               onRefresh: () => care.load(force: true),
               onFacilitySelected: care.selectFacility,
-              locationLabel: 'Care network · preview area',
+              locationLabel: context.l10n.tr(
+                'Care network · preview area',
+                'Réseau de soins · zone de démonstration',
+              ),
               allowAppointmentRequests: false,
             );
           },

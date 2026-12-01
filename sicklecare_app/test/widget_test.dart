@@ -299,6 +299,61 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('doctor workspace stays usable in French on a narrow phone',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(320, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final provider = CareUiProvider(autoLoad: false);
+    await provider.load();
+
+    await tester.pumpWidget(
+      previewApp(
+        const DoctorDashboardScreen(),
+        provider: provider,
+        locale: const Locale('fr'),
+        textScaler: TextScaler.linear(1.3),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Espace de soins'), findsOneWidget);
+    expect(find.text('Aperçu de l’espace clinicien'), findsOneWidget);
+    final scrollable = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(
+      find.text('Ton profil professionnel est vérifié'),
+      300,
+      scrollable: scrollable,
+    );
+    expect(find.text('Ton profil professionnel est vérifié'), findsOneWidget);
+    expect(find.text('Vérifié'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Accepte les consultations'),
+      300,
+      scrollable: scrollable,
+    );
+    expect(find.text('Accepte les consultations'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('En un coup d’œil'),
+      300,
+      scrollable: scrollable,
+    );
+    expect(find.text('En un coup d’œil'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Planning d’aujourd’hui'),
+      300,
+      scrollable: scrollable,
+    );
+    expect(find.text('Consultations du jour'), findsOneWidget);
+    expect(find.text('Planning d’aujourd’hui'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Répertoire de soins'),
+      300,
+      scrollable: scrollable,
+    );
+    expect(find.text('Répertoire de soins'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('doctor workspace opens the care directory', (tester) async {
     final provider = CareUiProvider(autoLoad: false);
     await provider.load();

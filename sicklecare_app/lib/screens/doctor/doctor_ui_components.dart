@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/strings.dart';
 import '../../models/doctor_profile.dart';
 import '../../widgets/section_card.dart';
 
@@ -20,7 +21,10 @@ class DoctorStatusPill extends StatelessWidget {
   Widget build(BuildContext context) {
     final presentation = _DoctorStatusPresentation.of(context, status);
     return Semantics(
-      label: 'Verification status: ${presentation.label}',
+      label: context.l10n.tr(
+        'Verification status: ${presentation.label}',
+        'Statut de vérification : ${presentation.label}',
+      ),
       child: Container(
         padding: EdgeInsets.symmetric(
           horizontal: compact ? 9 : 11,
@@ -170,9 +174,13 @@ class DoctorAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final availabilityLabel = !showAvailability
+        ? ''
+        : isAvailable
+            ? context.l10n.tr(', available', ', disponible')
+            : context.l10n.tr(', unavailable', ', indisponible');
     return Semantics(
-      label:
-          '$name${showAvailability ? (isAvailable ? ', available' : ', unavailable') : ''}',
+      label: '$name$availabilityLabel',
       child: Stack(
         clipBehavior: Clip.none,
         children: [
@@ -418,28 +426,38 @@ class _DoctorStatusPresentation {
     DoctorVerificationStatus status,
   ) {
     final error = Theme.of(context).colorScheme.error;
+    final l = context.l10n;
     return switch (status) {
-      DoctorVerificationStatus.approved => const _DoctorStatusPresentation(
-          label: 'Verified',
-          bannerTitle: 'Your professional profile is verified',
-          bannerMessage:
-              'Your credentials are current and your clinician workspace is active.',
+      DoctorVerificationStatus.approved => _DoctorStatusPresentation(
+          label: l.tr('Verified', 'Vérifié'),
+          bannerTitle: l.tr('Your professional profile is verified',
+              'Ton profil professionnel est vérifié'),
+          bannerMessage: l.tr(
+            'Your credentials are current and your clinician workspace is active.',
+            'Tes justificatifs sont à jour et ton espace clinicien est actif.',
+          ),
           icon: Icons.verified_rounded,
           color: Color(0xFF198754),
         ),
-      DoctorVerificationStatus.pending => const _DoctorStatusPresentation(
-          label: 'Under review',
-          bannerTitle: 'Verification is in progress',
-          bannerMessage:
-              'You can complete your profile while the review team checks your credentials.',
+      DoctorVerificationStatus.pending => _DoctorStatusPresentation(
+          label: l.tr('Under review', 'En cours de vérification'),
+          bannerTitle: l.tr(
+              'Verification is in progress', 'La vérification est en cours'),
+          bannerMessage: l.tr(
+            'You can complete your profile while the review team checks your credentials.',
+            'Tu peux compléter ton profil pendant que l’équipe vérifie tes justificatifs.',
+          ),
           icon: Icons.hourglass_top_rounded,
           color: Color(0xFFB26A00),
         ),
       DoctorVerificationStatus.rejected => _DoctorStatusPresentation(
-          label: 'Action needed',
-          bannerTitle: 'Your credential submission needs attention',
-          bannerMessage:
-              'Review the feedback, update the requested document, and submit it again.',
+          label: l.tr('Action needed', 'Action requise'),
+          bannerTitle: l.tr('Your credential submission needs attention',
+              'Ta soumission de justificatif nécessite une action'),
+          bannerMessage: l.tr(
+            'Review the feedback, update the requested document, and submit it again.',
+            'Consulte les retours, mets à jour le document demandé et soumets-le à nouveau.',
+          ),
           icon: Icons.error_outline_rounded,
           color: error,
         ),
