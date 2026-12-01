@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../l10n/strings.dart';
 import '../../models/health_tracking.dart';
 import '../../providers/care_ui_provider.dart';
 import '../../widgets/empty_state.dart';
@@ -23,7 +24,14 @@ class CrisisTrackingScreen extends StatelessWidget {
     final didSave = context.read<CareUiProvider>().addPainCrisis(crisis);
     if (didSave && context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Pain crisis logged in this UI preview.')),
+        SnackBar(
+          content: Text(
+            context.l10n.tr(
+              'Pain crisis logged in this UI preview.',
+              'Crise douloureuse enregistrée dans cet aperçu.',
+            ),
+          ),
+        ),
       );
     }
   }
@@ -38,21 +46,30 @@ class CrisisTrackingScreen extends StatelessWidget {
     context.read<CareUiProvider>().addTimelineEvent(event);
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Symptoms logged in this UI preview.')),
+        SnackBar(
+          content: Text(
+            context.l10n.tr(
+              'Symptoms logged in this UI preview.',
+              'Symptômes enregistrés dans cet aperçu.',
+            ),
+          ),
+        ),
       );
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final care = context.watch<CareUiProvider>();
     final crises = care.painCrises;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Pain crisis tracker'),
+        title:
+            Text(l.tr('Pain crisis tracker', 'Suivi des crises douloureuses')),
         actions: [
           IconButton(
-            tooltip: 'Log pain crisis',
+            tooltip: l.tr('Log pain crisis', 'Noter une crise douloureuse'),
             onPressed: () => _logCrisis(context),
             icon: const Icon(Icons.add),
           ),
@@ -62,7 +79,7 @@ class CrisisTrackingScreen extends StatelessWidget {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _logCrisis(context),
         icon: const Icon(Icons.add),
-        label: const Text('Log crisis'),
+        label: Text(l.tr('Log crisis', 'Noter une crise')),
       ),
       body: SafeArea(
         top: false,
@@ -75,16 +92,24 @@ class CrisisTrackingScreen extends StatelessWidget {
               children: [
                 StatusBanner(
                   tone: StatusBannerTone.warning,
-                  title: 'This is not an emergency assessment',
-                  message:
-                      'For severe pain, chest pain, breathing trouble, fever, weakness, or confusion, seek urgent medical care or call 112.',
+                  title: l.tr(
+                    'This is not an emergency assessment',
+                    'Cet écran ne remplace pas une évaluation d’urgence',
+                  ),
+                  message: l.tr(
+                    'For severe pain, chest pain, breathing trouble, fever, weakness, or confusion, seek urgent medical care or call 112.',
+                    'En cas de douleur intense, douleur thoracique, difficulté à respirer, fièvre, faiblesse ou confusion, demande des soins urgents ou appelle le 112.',
+                  ),
                 ),
                 const SizedBox(height: 16),
                 StatusBanner(
                   tone: StatusBannerTone.info,
-                  title: 'Private UI preview',
-                  message:
-                      'Crisis logs in this screen are temporary mock entries and are not shared with a clinician.',
+                  title:
+                      l.tr('Private UI preview', 'Aperçu privé de l’interface'),
+                  message: l.tr(
+                    'Crisis logs in this screen are temporary mock entries and are not shared with a clinician.',
+                    'Les entrées de crise de cet écran sont des données temporaires de démonstration et ne sont pas partagées avec un clinicien.',
+                  ),
                 ),
                 const SizedBox(height: 14),
                 SectionCard(
@@ -116,7 +141,10 @@ class CrisisTrackingScreen extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  'Track symptoms separately',
+                                  l.tr(
+                                    'Track symptoms separately',
+                                    'Suivre les symptômes séparément',
+                                  ),
                                   style: Theme.of(context)
                                       .textTheme
                                       .titleMedium
@@ -124,7 +152,10 @@ class CrisisTrackingScreen extends StatelessWidget {
                                 ),
                                 const SizedBox(height: 3),
                                 Text(
-                                  'Record everyday changes without starting a pain-crisis entry.',
+                                  l.tr(
+                                    'Record everyday changes without starting a pain-crisis entry.',
+                                    'Note les changements du quotidien sans créer une entrée de crise douloureuse.',
+                                  ),
                                   style: TextStyle(
                                     color: Theme.of(context)
                                         .colorScheme
@@ -142,7 +173,8 @@ class CrisisTrackingScreen extends StatelessWidget {
                         child: OutlinedButton.icon(
                           onPressed: () => _logSymptoms(context),
                           icon: const Icon(Icons.add_chart_outlined),
-                          label: const Text('Log symptoms'),
+                          label:
+                              Text(l.tr('Log symptoms', 'Noter les symptômes')),
                         ),
                       ),
                     ],
@@ -150,18 +182,23 @@ class CrisisTrackingScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 22),
                 Text(
-                  'Recent crisis entries',
+                  l.tr('Recent crisis entries', 'Entrées de crise récentes'),
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
                 ),
                 const SizedBox(height: 10),
                 if (crises.isEmpty)
-                  const EmptyState(
+                  EmptyState(
                     icon: Icons.monitor_heart_outlined,
-                    title: 'No crisis entries yet',
-                    subtitle:
-                        'Log a preview entry to see how the care journal will look.',
+                    title: l.tr(
+                      'No crisis entries yet',
+                      'Aucune entrée de crise pour le moment',
+                    ),
+                    subtitle: l.tr(
+                      'Log a preview entry to see how the care journal will look.',
+                      'Note une entrée de démonstration pour voir l’apparence du journal de soins.',
+                    ),
                   )
                 else
                   for (final crisis in crises) ...[
@@ -172,7 +209,10 @@ class CrisisTrackingScreen extends StatelessWidget {
                   const SizedBox(height: 16),
                   StatusBanner(
                     tone: StatusBannerTone.error,
-                    title: 'Crisis entry not saved',
+                    title: l.tr(
+                      'Crisis entry not saved',
+                      'Entrée de crise non enregistrée',
+                    ),
                     message: care.errorMessage,
                   ),
                 ],
@@ -194,8 +234,9 @@ class _CrisisCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final care = context.read<CareUiProvider>();
     final cs = Theme.of(context).colorScheme;
+    final l = context.l10n;
     final intensityColor = _intensityColor(cs, crisis.intensity);
-    final started = _formatDateTime(crisis.startedAt);
+    final started = _formatDateTime(context, crisis.startedAt);
     return SectionCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -219,7 +260,10 @@ class _CrisisCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      crisis.isOngoing ? 'Ongoing pain crisis' : 'Pain crisis',
+                      crisis.isOngoing
+                          ? l.tr('Ongoing pain crisis',
+                              'Crise douloureuse en cours')
+                          : l.tr('Pain crisis', 'Crise douloureuse'),
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w700,
                           ),
@@ -235,25 +279,39 @@ class _CrisisCard extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           if (crisis.symptoms.isNotEmpty)
-            _CrisisRow(label: 'Symptoms', value: crisis.symptoms.join(' · ')),
+            _CrisisRow(
+              label: l.tr('Symptoms', 'Symptômes'),
+              value: crisis.symptoms.join(' · '),
+            ),
           if (crisis.affectedAreas.isNotEmpty)
-            _CrisisRow(label: 'Areas', value: crisis.affectedAreas.join(' · ')),
+            _CrisisRow(
+              label: l.tr('Areas', 'Zones'),
+              value: crisis.affectedAreas.join(' · '),
+            ),
           if (crisis.actionTaken.isNotEmpty)
-            _CrisisRow(label: 'Care action', value: crisis.actionTaken),
+            _CrisisRow(
+              label: l.tr('Care action', 'Action de soins'),
+              value: crisis.actionTaken,
+            ),
           if (crisis.notes.isNotEmpty)
-            _CrisisRow(label: 'Notes', value: crisis.notes),
+            _CrisisRow(label: l.tr('Notes', 'Notes'), value: crisis.notes),
           if (crisis.endedAt != null)
             _CrisisRow(
-              label: 'Ended',
-              value: _formatDateTime(crisis.endedAt!),
+              label: l.tr('Ended', 'Terminée'),
+              value: _formatDateTime(context, crisis.endedAt!),
             ),
           if (crisis.requiresMedicalAttention) ...[
             const SizedBox(height: 8),
             StatusBanner(
               tone: StatusBannerTone.warning,
-              title: 'Medical attention flagged',
-              message:
-                  'This marker is only a journal entry; seek professional care if symptoms are serious or worsening.',
+              title: l.tr(
+                'Medical attention flagged',
+                'Besoin d’attention médicale signalé',
+              ),
+              message: l.tr(
+                'This marker is only a journal entry; seek professional care if symptoms are serious or worsening.',
+                'Ce marqueur est uniquement une entrée de journal : consulte un professionnel si les symptômes sont graves ou s’aggravent.',
+              ),
             ),
             const SizedBox(height: 10),
             SizedBox(
@@ -265,8 +323,11 @@ class _CrisisCard extends StatelessWidget {
                   ),
                 ),
                 icon: const Icon(Icons.emergency_outlined),
-                label: const Text(
-                  'View emergency information',
+                label: Text(
+                  l.tr(
+                    'View emergency information',
+                    'Voir les informations d’urgence',
+                  ),
                   textAlign: TextAlign.center,
                 ),
               ),
@@ -277,7 +338,7 @@ class _CrisisCard extends StatelessWidget {
             OutlinedButton.icon(
               onPressed: () => care.endPainCrisis(crisis.id, DateTime.now()),
               icon: const Icon(Icons.check_circle_outline),
-              label: const Text('Mark as ended'),
+              label: Text(l.tr('Mark as ended', 'Marquer comme terminée')),
             ),
           ] else ...[
             const SizedBox(height: 8),
@@ -288,7 +349,8 @@ class _CrisisCard extends StatelessWidget {
                 ),
               ),
               icon: const Icon(Icons.timeline_outlined),
-              label: const Text('View health timeline'),
+              label: Text(
+                  l.tr('View health timeline', 'Voir la chronologie de santé')),
             ),
           ],
         ],
@@ -395,8 +457,14 @@ class _CrisisFormSheetState extends State<_CrisisFormSheet> {
     final areas = _split(_areas.text);
     if (symptoms.isEmpty && areas.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text('Add at least one symptom or affected area.')),
+        SnackBar(
+          content: Text(
+            context.l10n.tr(
+              'Add at least one symptom or affected area.',
+              'Ajoute au moins un symptôme ou une zone concernée.',
+            ),
+          ),
+        ),
       );
       return;
     }
@@ -417,6 +485,7 @@ class _CrisisFormSheetState extends State<_CrisisFormSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return Padding(
       padding: EdgeInsets.only(
         left: 18,
@@ -431,17 +500,23 @@ class _CrisisFormSheetState extends State<_CrisisFormSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Log pain crisis',
+              Text(l.tr('Log pain crisis', 'Noter une crise douloureuse'),
                   style: Theme.of(context).textTheme.titleLarge),
               const SizedBox(height: 6),
               Text(
-                'Use this as a self-management journal, not a medical diagnosis.',
+                l.tr(
+                  'Use this as a self-management journal, not a medical diagnosis.',
+                  'Utilise cet écran comme journal d’auto-suivi, et non comme diagnostic médical.',
+                ),
                 style: TextStyle(
                     color: Theme.of(context).colorScheme.onSurfaceVariant),
               ),
               const SizedBox(height: 18),
               Text(
-                'Pain intensity: ${_intensity.round()} / 10',
+                l.tr(
+                  'Pain intensity: ${_intensity.round()} / 10',
+                  'Intensité de la douleur : ${_intensity.round()} / 10',
+                ),
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               Slider(
@@ -455,29 +530,38 @@ class _CrisisFormSheetState extends State<_CrisisFormSheet> {
               TextFormField(
                 controller: _symptoms,
                 textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(
-                  labelText: 'Symptoms',
-                  hintText: 'e.g. fatigue, joint pain',
-                  prefixIcon: Icon(Icons.healing_outlined),
+                decoration: InputDecoration(
+                  labelText: l.tr('Symptoms', 'Symptômes'),
+                  hintText: l.tr(
+                    'e.g. fatigue, joint pain',
+                    'ex. fatigue, douleur articulaire',
+                  ),
+                  prefixIcon: const Icon(Icons.healing_outlined),
                 ),
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: _areas,
                 textCapitalization: TextCapitalization.words,
-                decoration: const InputDecoration(
-                  labelText: 'Affected areas',
-                  hintText: 'e.g. lower back, knees',
-                  prefixIcon: Icon(Icons.accessibility_new_outlined),
+                decoration: InputDecoration(
+                  labelText: l.tr('Affected areas', 'Zones concernées'),
+                  hintText: l.tr(
+                    'e.g. lower back, knees',
+                    'ex. bas du dos, genoux',
+                  ),
+                  prefixIcon: const Icon(Icons.accessibility_new_outlined),
                 ),
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: _action,
                 textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(
-                  labelText: 'Care action taken (optional)',
-                  prefixIcon: Icon(Icons.self_improvement_outlined),
+                decoration: InputDecoration(
+                  labelText: l.tr(
+                    'Care action taken (optional)',
+                    'Action de soins réalisée (facultatif)',
+                  ),
+                  prefixIcon: const Icon(Icons.self_improvement_outlined),
                 ),
               ),
               const SizedBox(height: 12),
@@ -485,17 +569,26 @@ class _CrisisFormSheetState extends State<_CrisisFormSheet> {
                 controller: _notes,
                 maxLines: 3,
                 textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(
-                  labelText: 'Notes (optional)',
-                  prefixIcon: Icon(Icons.note_alt_outlined),
+                decoration: InputDecoration(
+                  labelText: l.tr('Notes (optional)', 'Notes (facultatif)'),
+                  prefixIcon: const Icon(Icons.note_alt_outlined),
                 ),
               ),
               const SizedBox(height: 8),
               SwitchListTile.adaptive(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('I need medical attention'),
-                subtitle: const Text(
-                    'This adds a safety flag to the local preview entry.'),
+                title: Text(
+                  l.tr(
+                    'I need medical attention',
+                    'J’ai besoin d’une attention médicale',
+                  ),
+                ),
+                subtitle: Text(
+                  l.tr(
+                    'This adds a safety flag to the local preview entry.',
+                    'Cela ajoute un indicateur de sécurité à cette entrée locale.',
+                  ),
+                ),
                 value: _needsAttention,
                 onChanged: (value) => setState(() => _needsAttention = value),
               ),
@@ -503,7 +596,8 @@ class _CrisisFormSheetState extends State<_CrisisFormSheet> {
               FilledButton.icon(
                 onPressed: _submit,
                 icon: const Icon(Icons.save_outlined),
-                label: const Text('Save crisis preview'),
+                label:
+                    Text(l.tr('Save crisis preview', 'Enregistrer la crise')),
               ),
             ],
           ),
@@ -541,7 +635,10 @@ class _SymptomFormSheetState extends State<_SymptomFormSheet> {
 
   String? _validateSymptoms(String? value) {
     if (_splitSymptoms(value ?? '').isEmpty) {
-      return 'Add at least one symptom to continue.';
+      return context.l10n.tr(
+        'Add at least one symptom to continue.',
+        'Ajoute au moins un symptôme pour continuer.',
+      );
     }
     return null;
   }
@@ -550,16 +647,17 @@ class _SymptomFormSheetState extends State<_SymptomFormSheet> {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     final symptoms = _splitSymptoms(_symptoms.text);
     final notes = _notes.text.trim();
+    final l = context.l10n;
     Navigator.pop(
       context,
       HealthTimelineEvent(
         id: 'symptom-${DateTime.now().millisecondsSinceEpoch}',
         occurredAt: DateTime.now(),
         type: HealthTimelineEventType.symptom,
-        title: 'Symptom check-in',
+        title: l.tr('Symptom check-in', 'Suivi des symptômes'),
         description: [
           symptoms.join(' · '),
-          if (notes.isNotEmpty) 'Notes: $notes',
+          if (notes.isNotEmpty) l.tr('Notes: $notes', 'Notes : $notes'),
         ].join('\n'),
         severity: _severity.round(),
       ),
@@ -568,6 +666,7 @@ class _SymptomFormSheetState extends State<_SymptomFormSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return Padding(
       padding: EdgeInsets.only(
         left: 18,
@@ -584,12 +683,15 @@ class _SymptomFormSheetState extends State<_SymptomFormSheet> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Log symptoms',
+                l.tr('Log symptoms', 'Noter les symptômes'),
                 style: Theme.of(context).textTheme.titleLarge,
               ),
               const SizedBox(height: 6),
               Text(
-                'This is a self-management note, not a diagnosis or an emergency assessment.',
+                l.tr(
+                  'This is a self-management note, not a diagnosis or an emergency assessment.',
+                  'Il s’agit d’une note d’auto-suivi, et non d’un diagnostic ou d’une évaluation d’urgence.',
+                ),
                 style: TextStyle(
                   color: Theme.of(context).colorScheme.onSurfaceVariant,
                 ),
@@ -600,29 +702,43 @@ class _SymptomFormSheetState extends State<_SymptomFormSheet> {
                 controller: _symptoms,
                 validator: _validateSymptoms,
                 textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(
-                  labelText: 'Symptoms',
-                  hintText: 'e.g. fatigue, joint pain',
-                  helperText: 'Separate more than one symptom with commas.',
-                  prefixIcon: Icon(Icons.healing_outlined),
+                decoration: InputDecoration(
+                  labelText: l.tr('Symptoms', 'Symptômes'),
+                  hintText: l.tr(
+                    'e.g. fatigue, joint pain',
+                    'ex. fatigue, douleur articulaire',
+                  ),
+                  helperText: l.tr(
+                    'Separate more than one symptom with commas.',
+                    'Sépare plusieurs symptômes par des virgules.',
+                  ),
+                  prefixIcon: const Icon(Icons.healing_outlined),
                 ),
               ),
               const SizedBox(height: 18),
               Text(
-                'How intense does it feel? ${_severity.round()} / 10',
+                l.tr(
+                  'How intense does it feel? ${_severity.round()} / 10',
+                  'Quelle est son intensité ? ${_severity.round()} / 10',
+                ),
                 style: Theme.of(context).textTheme.titleMedium,
               ),
               Semantics(
-                label: 'Symptom intensity',
-                value: '${_severity.round()} out of 10',
+                label: l.tr('Symptom intensity', 'Intensité des symptômes'),
+                value: l.tr(
+                  '${_severity.round()} out of 10',
+                  '${_severity.round()} sur 10',
+                ),
                 child: Slider(
                   value: _severity,
                   min: 0,
                   max: 10,
                   divisions: 10,
                   label: _severity.round().toString(),
-                  semanticFormatterCallback: (value) =>
-                      '${value.round()} out of 10',
+                  semanticFormatterCallback: (value) => l.tr(
+                    '${value.round()} out of 10',
+                    '${value.round()} sur 10',
+                  ),
                   onChanged: (value) => setState(() => _severity = value),
                 ),
               ),
@@ -632,10 +748,13 @@ class _SymptomFormSheetState extends State<_SymptomFormSheet> {
                 controller: _notes,
                 maxLines: 3,
                 textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(
-                  labelText: 'Notes (optional)',
-                  hintText: 'Anything else you want to remember?',
-                  prefixIcon: Icon(Icons.note_alt_outlined),
+                decoration: InputDecoration(
+                  labelText: l.tr('Notes (optional)', 'Notes (facultatif)'),
+                  hintText: l.tr(
+                    'Anything else you want to remember?',
+                    'Autre chose dont tu veux te souvenir ?',
+                  ),
+                  prefixIcon: const Icon(Icons.note_alt_outlined),
                 ),
               ),
               const SizedBox(height: 18),
@@ -645,7 +764,12 @@ class _SymptomFormSheetState extends State<_SymptomFormSheet> {
                   key: const Key('save-symptoms-button'),
                   onPressed: _submit,
                   icon: const Icon(Icons.save_outlined),
-                  label: const Text('Save symptom check-in'),
+                  label: Text(
+                    l.tr(
+                      'Save symptom check-in',
+                      'Enregistrer le suivi des symptômes',
+                    ),
+                  ),
                 ),
               ),
             ],
@@ -656,8 +780,8 @@ class _SymptomFormSheetState extends State<_SymptomFormSheet> {
   }
 }
 
-String _formatDateTime(DateTime value) {
-  const months = [
+String _formatDateTime(BuildContext context, DateTime value) {
+  const englishMonths = [
     'Jan',
     'Feb',
     'Mar',
@@ -671,7 +795,25 @@ String _formatDateTime(DateTime value) {
     'Nov',
     'Dec',
   ];
+  const frenchMonths = [
+    'janv.',
+    'févr.',
+    'mars',
+    'avr.',
+    'mai',
+    'juin',
+    'juil.',
+    'août',
+    'sept.',
+    'oct.',
+    'nov.',
+    'déc.',
+  ];
+  final isFrench = context.l10n.fr;
+  final months = isFrench ? frenchMonths : englishMonths;
   final hour = value.hour.toString().padLeft(2, '0');
   final minute = value.minute.toString().padLeft(2, '0');
-  return '${months[value.month - 1]} ${value.day}, ${value.year} · $hour:$minute';
+  return isFrench
+      ? '${value.day} ${months[value.month - 1]} ${value.year} · $hour:$minute'
+      : '${months[value.month - 1]} ${value.day}, ${value.year} · $hour:$minute';
 }

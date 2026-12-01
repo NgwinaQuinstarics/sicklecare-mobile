@@ -1551,6 +1551,64 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets(
+      'pain tracking and symptom check-in stay usable in French on a narrow phone',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(320, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final provider = CareUiProvider(autoLoad: false);
+    await provider.load();
+
+    await tester.pumpWidget(
+      previewApp(
+        const CrisisTrackingScreen(),
+        provider: provider,
+        locale: const Locale('fr'),
+        textScaler: TextScaler.linear(1.3),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Suivi des crises douloureuses'), findsOneWidget);
+    final logSymptoms = find.widgetWithText(
+      OutlinedButton,
+      'Noter les symptômes',
+    );
+    await tester.fling(
+      find.byKey(const Key('crisis-tracker-list')),
+      const Offset(0, -900),
+      1000,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(logSymptoms);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Noter les symptômes'), findsWidgets);
+    final saveButton = find.byKey(const Key('save-symptoms-button'));
+    await tester.ensureVisible(saveButton);
+    await tester.tap(saveButton);
+    await tester.pump();
+    expect(
+      find.text('Ajoute au moins un symptôme pour continuer.'),
+      findsOneWidget,
+    );
+
+    await tester.enterText(
+      find.byKey(const Key('symptom-input')),
+      'fatigue, douleur articulaire',
+    );
+    await tester.ensureVisible(saveButton);
+    await tester.tap(saveButton);
+    await tester.pumpAndSettle();
+
+    final event = provider.timeline.firstWhere(
+      (item) => item.id.startsWith('symptom-'),
+    );
+    expect(event.title, 'Suivi des symptômes');
+    expect(find.text('Symptômes enregistrés dans cet aperçu.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('ending a crisis adds a local health timeline event',
       (tester) async {
     await tester.binding.setSurfaceSize(const Size(320, 800));
