@@ -1746,6 +1746,39 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('health timeline stays usable in French on a narrow phone',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(320, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final provider = CareUiProvider(autoLoad: false);
+    await provider.load();
+
+    await tester.pumpWidget(
+      previewApp(
+        const HealthTimelineScreen(),
+        provider: provider,
+        locale: const Locale('fr'),
+        textScaler: TextScaler.linear(1.3),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Chronologie de santé'), findsOneWidget);
+    expect(find.text('Filtrer les événements'), findsOneWidget);
+
+    final hydrationFilter = find.widgetWithText(ChoiceChip, 'Hydratation');
+    await tester.ensureVisible(hydrationFilter);
+    await tester.tap(hydrationFilter);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Hydratation enregistrée'), findsOneWidget);
+    expect(
+      find.text('400 ml ajoutés à l’objectif du jour.'),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   test('mock care provider filters facilities and updates hydration', () async {
     final provider = CareUiProvider(autoLoad: false);
     await provider.load();

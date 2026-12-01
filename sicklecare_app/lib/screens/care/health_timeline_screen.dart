@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../l10n/strings.dart';
 import '../../models/health_tracking.dart';
 import '../../providers/care_ui_provider.dart';
 import '../../widgets/empty_state.dart';
@@ -28,29 +29,35 @@ class _HealthTimelineScreenState extends State<HealthTimelineScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final care = context.watch<CareUiProvider>();
     final events = care.timeline
         .where((event) => _filter == null || event.type == _filter)
         .toList(growable: false);
     return Scaffold(
-      appBar: AppBar(title: const Text('Health timeline')),
+      appBar: AppBar(
+        title: Text(l.tr('Health timeline', 'Chronologie de santé')),
+      ),
       body: SafeArea(
         top: false,
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 760),
             child: ListView(
+              key: const Key('health-timeline-list'),
               padding: const EdgeInsets.fromLTRB(18, 12, 18, 30),
               children: [
                 StatusBanner(
                   tone: StatusBannerTone.info,
-                  title: 'Timeline preview',
-                  message:
-                      'This is a local visual history. The app will need an agreed health-data and consent model before connecting events to a clinical record.',
+                  title: l.tr('Timeline preview', 'Aperçu de la chronologie'),
+                  message: l.tr(
+                    'This is a local visual history. The app will need an agreed health-data and consent model before connecting events to a clinical record.',
+                    'Il s’agit d’un historique visuel local. Un modèle validé de données de santé et de consentement sera nécessaire avant de relier les événements à un dossier clinique.',
+                  ),
                 ),
                 const SizedBox(height: 20),
                 Text(
-                  'Filter events',
+                  l.tr('Filter events', 'Filtrer les événements'),
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
@@ -63,7 +70,7 @@ class _HealthTimelineScreenState extends State<HealthTimelineScreen> {
                       Padding(
                         padding: const EdgeInsets.only(right: 8),
                         child: ChoiceChip(
-                          label: const Text('All'),
+                          label: Text(l.tr('All', 'Tous')),
                           selected: _filter == null,
                           onSelected: (_) => setState(() => _filter = null),
                         ),
@@ -72,7 +79,7 @@ class _HealthTimelineScreenState extends State<HealthTimelineScreen> {
                         Padding(
                           padding: const EdgeInsets.only(right: 8),
                           child: ChoiceChip(
-                            label: Text(type.label),
+                            label: Text(_timelineTypeLabel(context, type)),
                             selected: _filter == type,
                             onSelected: (selected) => setState(
                                 () => _filter = selected ? type : null),
@@ -85,10 +92,11 @@ class _HealthTimelineScreenState extends State<HealthTimelineScreen> {
                 if (events.isEmpty)
                   EmptyState(
                     icon: Icons.timeline_outlined,
-                    title: 'No ${_filter?.label.toLowerCase() ?? ''} events yet'
-                        .trim(),
-                    subtitle:
-                        'Log symptoms, hydration, medicines or a crisis preview to build the timeline.',
+                    title: _emptyTimelineTitle(context, _filter),
+                    subtitle: l.tr(
+                      'Log symptoms, hydration, medicines or a crisis preview to build the timeline.',
+                      'Note des symptômes, de l’hydratation, des médicaments ou une crise de démonstration pour construire la chronologie.',
+                    ),
                   )
                 else
                   _Timeline(events: events),
@@ -170,7 +178,7 @@ class _TimelineItem extends StatelessWidget {
                       children: [
                         Expanded(
                           child: Text(
-                            event.title,
+                            _timelineEventTitle(context, event),
                             style: Theme.of(context)
                                 .textTheme
                                 .titleSmall
@@ -185,7 +193,7 @@ class _TimelineItem extends StatelessWidget {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      _formatTimestamp(event.occurredAt),
+                      _formatTimestamp(context, event.occurredAt),
                       style: TextStyle(
                         color: cs.onSurfaceVariant,
                         fontSize: 12,
@@ -193,7 +201,7 @@ class _TimelineItem extends StatelessWidget {
                     ),
                     if (event.description.isNotEmpty) ...[
                       const SizedBox(height: 8),
-                      Text(event.description,
+                      Text(_timelineEventDescription(context, event),
                           style: const TextStyle(height: 1.35)),
                     ],
                   ],
@@ -266,8 +274,99 @@ class _SeverityChip extends StatelessWidget {
   }
 }
 
-String _formatTimestamp(DateTime value) {
-  const months = [
+String _timelineTypeLabel(BuildContext context, HealthTimelineEventType type) {
+  final l = context.l10n;
+  return switch (type) {
+    HealthTimelineEventType.symptom => l.tr('Symptom', 'Symptôme'),
+    HealthTimelineEventType.crisis => l.tr('Pain crisis', 'Crise douloureuse'),
+    HealthTimelineEventType.medication => l.tr('Medication', 'Médicament'),
+    HealthTimelineEventType.hydration => l.tr('Hydration', 'Hydratation'),
+    HealthTimelineEventType.appointment => l.tr('Appointment', 'Rendez-vous'),
+    HealthTimelineEventType.note => l.tr('Health note', 'Note de santé'),
+  };
+}
+
+String _emptyTimelineTitle(
+  BuildContext context,
+  HealthTimelineEventType? filter,
+) {
+  final l = context.l10n;
+  if (filter == null) {
+    return l.tr('No events yet', 'Aucun événement pour le moment');
+  }
+  if (!l.fr) {
+    return 'No ${filter.label.toLowerCase()} events yet';
+  }
+  return switch (filter) {
+    HealthTimelineEventType.symptom => 'Aucun symptôme pour le moment',
+    HealthTimelineEventType.crisis => 'Aucune crise douloureuse pour le moment',
+    HealthTimelineEventType.medication =>
+      'Aucun événement de médicament pour le moment',
+    HealthTimelineEventType.hydration =>
+      'Aucun événement d’hydratation pour le moment',
+    HealthTimelineEventType.appointment => 'Aucun rendez-vous pour le moment',
+    HealthTimelineEventType.note => 'Aucune note de santé pour le moment',
+  };
+}
+
+String _timelineEventTitle(BuildContext context, HealthTimelineEvent event) {
+  final l = context.l10n;
+  if (!l.fr) return event.title;
+  return switch (event.title) {
+    'Hydration logged' => 'Hydratation enregistrée',
+    'Medication reminder completed' => 'Rappel de médicament effectué',
+    'Pain crisis resolved' => 'Crise douloureuse résolue',
+    'Pain crisis logged' => 'Crise douloureuse enregistrée',
+    'Pain crisis recorded' => 'Crise douloureuse notée',
+    'Pain crisis marked as ended' => 'Crise douloureuse marquée comme terminée',
+    'Appointment request saved in preview' =>
+      'Demande de rendez-vous enregistrée dans l’aperçu',
+    'Symptom check-in' => 'Suivi des symptômes',
+    _ => _localizedMedicationEventTitle(event.title),
+  };
+}
+
+String _localizedMedicationEventTitle(String title) {
+  const marker = ' marked as ';
+  final markerIndex = title.lastIndexOf(marker);
+  if (markerIndex <= 0) return title;
+  final medicationName = title.substring(0, markerIndex);
+  final status = title.substring(markerIndex + marker.length);
+  final frenchStatus = switch (status) {
+    'taken' => 'prise',
+    'skipped' => 'ignorée',
+    'missed' => 'manquée',
+    _ => status,
+  };
+  return '$medicationName : dose $frenchStatus';
+}
+
+String _timelineEventDescription(
+  BuildContext context,
+  HealthTimelineEvent event,
+) {
+  final l = context.l10n;
+  final description = event.description;
+  if (!l.fr || description.isEmpty) return description;
+  final hydrationMatch =
+      RegExp(r"^(\d+) ml added to today's goal\.$").firstMatch(description);
+  if (hydrationMatch != null) {
+    return '${hydrationMatch.group(1)} ml ajoutés à l’objectif du jour.';
+  }
+  return switch (description) {
+    'Example timeline item.' => 'Élément de chronologie de démonstration.',
+    'Example entry for the health-history interface.' =>
+      'Entrée de démonstration pour l’interface d’historique de santé.',
+    'Marked as ended in this local preview.' =>
+      'Marquée comme terminée dans cet aperçu local.',
+    _ when description.endsWith(' · Not sent to a care team.') =>
+      '${description.substring(0, description.length - ' · Not sent to a care team.'.length)} · Non envoyée à une équipe de soins.',
+    _ => description,
+  };
+}
+
+String _formatTimestamp(BuildContext context, DateTime value) {
+  const englishMonths = [
     'Jan',
     'Feb',
     'Mar',
@@ -281,7 +380,25 @@ String _formatTimestamp(DateTime value) {
     'Nov',
     'Dec',
   ];
+  const frenchMonths = [
+    'janv.',
+    'févr.',
+    'mars',
+    'avr.',
+    'mai',
+    'juin',
+    'juil.',
+    'août',
+    'sept.',
+    'oct.',
+    'nov.',
+    'déc.',
+  ];
+  final isFrench = context.l10n.fr;
+  final months = isFrench ? frenchMonths : englishMonths;
   final hour = value.hour.toString().padLeft(2, '0');
   final minute = value.minute.toString().padLeft(2, '0');
-  return '${months[value.month - 1]} ${value.day} · $hour:$minute';
+  return isFrench
+      ? '${value.day} ${months[value.month - 1]} · $hour:$minute'
+      : '${months[value.month - 1]} ${value.day} · $hour:$minute';
 }
