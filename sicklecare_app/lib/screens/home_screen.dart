@@ -209,6 +209,18 @@ class DashboardScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 12),
+            _ExploreTile(
+              icon: Icons.health_and_safety_outlined,
+              title: l.tr('My care hub', 'Mon espace santé'),
+              subtitle: l.tr(
+                'Health profile, medication, crisis and emergency tools',
+                'Profil santé, médicaments, crises et outils d’urgence',
+              ),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const CareHubScreen()),
+              ),
+            ),
+            const SizedBox(height: 12),
             SectionCard(
               onTap: () => onNavigate(3),
               child: Row(
@@ -331,18 +343,6 @@ class DashboardScreen extends StatelessWidget {
             const SizedBox(height: 20),
             Text(l.explore, style: tt.titleMedium),
             const SizedBox(height: 12),
-            _ExploreTile(
-              icon: Icons.health_and_safety_outlined,
-              title: l.tr('My care hub', 'Mon espace santé'),
-              subtitle: l.tr(
-                'Health profile, medication, crisis and emergency tools',
-                'Profil santé, médicaments, crises et outils d’urgence',
-              ),
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(builder: (_) => const CareHubScreen()),
-              ),
-            ),
-            const SizedBox(height: 10),
             _ExploreTile(
               icon: Icons.menu_book_outlined,
               title: l.tr('Learning & support', 'Apprendre & se préparer'),

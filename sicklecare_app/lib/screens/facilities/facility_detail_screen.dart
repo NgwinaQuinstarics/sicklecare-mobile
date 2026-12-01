@@ -19,12 +19,17 @@ class FacilityDetailScreen extends StatelessWidget {
   final String? errorMessage;
   final VoidCallback? onRetry;
 
+  /// The local request preview belongs to the warrior journey. Clinical
+  /// directory views can retain contact actions without exposing it.
+  final bool allowAppointmentRequests;
+
   const FacilityDetailScreen({
     super.key,
     required this.facility,
     this.viewState = FacilityDetailViewState.content,
     this.errorMessage,
     this.onRetry,
+    this.allowAppointmentRequests = true,
   });
 
   Future<void> _openUri(
@@ -119,13 +124,15 @@ class FacilityDetailScreen extends StatelessWidget {
             facility: facility,
             onCall: () => _call(context),
             onDirections: () => _directions(context),
-            onRequestAppointment: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => AppointmentRequestScreen(
-                  initialFacilityName: facility.name,
-                ),
-              ),
-            ),
+            onRequestAppointment: allowAppointmentRequests
+                ? () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => AppointmentRequestScreen(
+                          initialFacilityName: facility.name,
+                        ),
+                      ),
+                    )
+                : null,
             onEmail: facility.email == null ? null : () => _email(context),
             onWebsite:
                 facility.website == null ? null : () => _website(context),
@@ -139,7 +146,7 @@ class _FacilityDetailContent extends StatelessWidget {
   final HealthcareFacility facility;
   final VoidCallback onCall;
   final VoidCallback onDirections;
-  final VoidCallback onRequestAppointment;
+  final VoidCallback? onRequestAppointment;
   final VoidCallback? onEmail;
   final VoidCallback? onWebsite;
 
@@ -147,7 +154,7 @@ class _FacilityDetailContent extends StatelessWidget {
     required this.facility,
     required this.onCall,
     required this.onDirections,
-    required this.onRequestAppointment,
+    this.onRequestAppointment,
     this.onEmail,
     this.onWebsite,
   });
@@ -922,7 +929,7 @@ class _ContactPanel extends StatelessWidget {
   final HealthcareFacility facility;
   final VoidCallback onCall;
   final VoidCallback onDirections;
-  final VoidCallback onRequestAppointment;
+  final VoidCallback? onRequestAppointment;
   final VoidCallback? onEmail;
   final VoidCallback? onWebsite;
 
@@ -930,7 +937,7 @@ class _ContactPanel extends StatelessWidget {
     required this.facility,
     required this.onCall,
     required this.onDirections,
-    required this.onRequestAppointment,
+    this.onRequestAppointment,
     this.onEmail,
     this.onWebsite,
   });
@@ -1005,13 +1012,15 @@ class _ContactPanel extends StatelessWidget {
             icon: const Icon(Icons.directions_outlined),
             label: Text(l.tr('Get directions', 'Itinéraire')),
           ),
-          const SizedBox(height: 9),
-          OutlinedButton.icon(
-            key: const Key('facility-request-appointment'),
-            onPressed: onRequestAppointment,
-            icon: const Icon(Icons.calendar_month_outlined),
-            label: Text(l.tr('Prepare request', 'Préparer une demande')),
-          ),
+          if (onRequestAppointment != null) ...[
+            const SizedBox(height: 9),
+            OutlinedButton.icon(
+              key: const Key('facility-request-appointment'),
+              onPressed: onRequestAppointment,
+              icon: const Icon(Icons.calendar_month_outlined),
+              label: Text(l.tr('Prepare request', 'Préparer une demande')),
+            ),
+          ],
         ],
       ),
     );

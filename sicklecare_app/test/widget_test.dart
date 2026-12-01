@@ -319,6 +319,23 @@ void main() {
 
     expect(find.text('Find care'), findsOneWidget);
     expect(find.text('SickleCare Preview Hospital'), findsOneWidget);
+    await tester.tap(find.text('SickleCare Preview Hospital').first);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(FacilityDetailScreen), findsOneWidget);
+    final callFacility = find.text('Call facility');
+    await tester.scrollUntilVisible(
+      callFacility,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(callFacility, findsOneWidget);
+    expect(find.text('Get directions'), findsOneWidget);
+    expect(
+      find.byKey(const Key('facility-request-appointment')),
+      findsNothing,
+    );
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('doctor dashboard opens an interactive schedule', (tester) async {

@@ -26,6 +26,10 @@ class FacilitiesScreen extends StatefulWidget {
   final ValueChanged<HealthcareFacility>? onFacilitySelected;
   final bool initialEmergencyOnly;
 
+  /// Whether opened facility details may offer the warrior-only local
+  /// appointment-request preview.
+  final bool allowAppointmentRequests;
+
   const FacilitiesScreen({
     super.key,
     required this.facilities,
@@ -37,6 +41,7 @@ class FacilitiesScreen extends StatefulWidget {
     this.onUseCurrentLocation,
     this.onFacilitySelected,
     this.initialEmergencyOnly = false,
+    this.allowAppointmentRequests = true,
   });
 
   @override
@@ -170,7 +175,10 @@ class _FacilitiesScreenState extends State<FacilitiesScreen> {
     widget.onFacilitySelected?.call(facility);
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (_) => FacilityDetailScreen(facility: facility),
+        builder: (_) => FacilityDetailScreen(
+          facility: facility,
+          allowAppointmentRequests: widget.allowAppointmentRequests,
+        ),
       ),
     );
   }

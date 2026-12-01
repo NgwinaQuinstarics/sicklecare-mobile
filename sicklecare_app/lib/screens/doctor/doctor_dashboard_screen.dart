@@ -12,6 +12,7 @@ import 'doctor_schedule_screen.dart';
 import 'doctor_ui_components.dart';
 import 'doctor_verification_status_screen.dart';
 import '../facilities/facilities_screen.dart';
+import '../settings/settings_screen.dart';
 
 /// A clinician home workspace designed to work with temporary presentation
 /// data. Integrators can pass the current profile values or wire its actions
@@ -111,6 +112,13 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
               facilityName: facilityName,
               verificationStatus: verificationStatus,
               profile: previewProfile,
+            ),
+          ),
+          IconButton(
+            tooltip: 'Settings and account',
+            icon: const Icon(Icons.settings_outlined),
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const SettingsScreen()),
             ),
           ),
           const SizedBox(width: 4),
@@ -551,6 +559,7 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
               onRefresh: () => care.load(force: true),
               onFacilitySelected: care.selectFacility,
               locationLabel: 'Care network · preview area',
+              allowAppointmentRequests: false,
             );
           },
         ),
