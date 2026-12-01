@@ -171,11 +171,11 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
                   const SizedBox(height: 16),
                   StatusBanner(
                     tone: StatusBannerTone.info,
-                    title: l.tr('Clinician workspace preview',
-                        'Aperçu de l’espace clinicien'),
+                    title:
+                        l.tr('Professional workspace', 'Espace professionnel'),
                     message: l.tr(
-                      'Profile, availability, credentials and verification are session-only UI data. No documents are uploaded or reviewed from this screen yet.',
-                      'Le profil, la disponibilité, les justificatifs et la vérification sont des données d’interface temporaires. Aucun document n’est encore envoyé ni examiné depuis cet écran.',
+                      'Manage your profile, availability, credentials and verification in one private workspace.',
+                      'Gère ton profil, ta disponibilité, tes justificatifs et ta vérification dans un espace privé.',
                     ),
                   ),
                   const SizedBox(height: 18),
@@ -226,8 +226,8 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
                               Text(
                                 isAvailable
                                     ? l.tr(
-                                        'Your current availability is visible in this UI preview.',
-                                        'Ta disponibilité actuelle est visible dans cet aperçu d’interface.',
+                                        'Your availability is marked active.',
+                                        'Ta disponibilité est activée.',
                                       )
                                     : l.tr(
                                         'Turn this on when you are ready to receive requests.',
@@ -348,10 +348,8 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
                       ),
                       IconButton(
                         tooltip: _showEmptySchedule
-                            ? l.tr('Show sample schedule',
-                                'Afficher le planning exemple')
-                            : l.tr(
-                                'Preview empty state', 'Afficher l’état vide'),
+                            ? l.tr('Show schedule', 'Afficher le planning')
+                            : l.tr('Show empty state', 'Afficher l’état vide'),
                         icon: Icon(
                           _showEmptySchedule
                               ? Icons.calendar_month_outlined

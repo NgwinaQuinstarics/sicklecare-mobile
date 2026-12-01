@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/strings.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/section_card.dart';
 
@@ -123,11 +124,12 @@ class _DoctorScheduleScreenState extends State<DoctorScheduleScreen> {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final l = context.l10n;
     final sessions = _sessionsForDay;
     final day = _days[_selectedDay];
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Schedule')),
+      appBar: AppBar(title: Text(l.tr('Schedule', 'Planning'))),
       body: SafeArea(
         top: false,
         child: Center(
@@ -138,13 +140,16 @@ class _DoctorScheduleScreenState extends State<DoctorScheduleScreen> {
               padding: const EdgeInsets.fromLTRB(18, 8, 18, 30),
               children: [
                 Text(
-                  'Your clinical schedule',
+                  l.tr('Your clinical schedule', 'Ton planning clinique'),
                   style:
                       tt.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Review the preview sessions planned for this workweek.',
+                  l.tr(
+                    'Review the sessions planned for this workweek.',
+                    'Consulte les sessions prévues cette semaine.',
+                  ),
                   style: TextStyle(color: cs.onSurfaceVariant),
                 ),
                 const SizedBox(height: 16),
@@ -162,7 +167,8 @@ class _DoctorScheduleScreenState extends State<DoctorScheduleScreen> {
                       return Semantics(
                         selected: selected,
                         button: true,
-                        label: '${item.label} ${item.date}',
+                        label:
+                            '${_localizedScheduleDay(context, item.label)} ${item.date}',
                         child: InkWell(
                           borderRadius: BorderRadius.circular(14),
                           onTap: () => setState(() => _selectedDay = index),
@@ -179,7 +185,7 @@ class _DoctorScheduleScreenState extends State<DoctorScheduleScreen> {
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 Text(
-                                  item.label,
+                                  _localizedScheduleDay(context, item.label),
                                   style: TextStyle(
                                     color: selected
                                         ? cs.onPrimary
@@ -211,7 +217,7 @@ class _DoctorScheduleScreenState extends State<DoctorScheduleScreen> {
                   children: [
                     for (final filter in _ScheduleFilter.values)
                       ChoiceChip(
-                        label: Text(filter.label),
+                        label: Text(_scheduleFilterLabel(context, filter)),
                         selected: _filter == filter,
                         onSelected: (_) => setState(() => _filter = filter),
                       ),
@@ -226,15 +232,19 @@ class _DoctorScheduleScreenState extends State<DoctorScheduleScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            '${day.label} ${day.date}',
+                            '${_localizedScheduleDay(context, day.label)} ${day.date}',
                             style: tt.titleLarge
                                 ?.copyWith(fontWeight: FontWeight.w700),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             _daySessionCount == 0
-                                ? 'No sessions are planned'
-                                : '$_daySessionCount sessions planned',
+                                ? l.tr('No sessions are planned',
+                                    'Aucune session n’est prévue')
+                                : l.tr(
+                                    '$_daySessionCount sessions planned',
+                                    '$_daySessionCount sessions prévues',
+                                  ),
                             style: TextStyle(color: cs.onSurfaceVariant),
                           ),
                         ],
@@ -284,8 +294,9 @@ class _DoctorScheduleScreenState extends State<DoctorScheduleScreen> {
     if (!mounted || shouldComplete != true || isComplete) return;
     setState(() => _completedSessionIds.add(session.id));
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Session marked complete for this UI preview.'),
+      SnackBar(
+        content: Text(context.l10n
+            .tr('Session marked complete.', 'Session marquée comme terminée.')),
       ),
     );
   }
@@ -307,7 +318,10 @@ class _PreviewNotice extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'Schedule data is a local UI preview. It does not contain patient data or send appointment updates.',
+              context.l10n.tr(
+                'This planning area contains sample sessions only. It does not identify patients or send appointment updates.',
+                'Ce planning contient uniquement des sessions d’exemple. Il n’identifie pas de patient et n’envoie pas de mises à jour de rendez-vous.',
+              ),
               style: TextStyle(
                   color: Theme.of(context).colorScheme.onSurfaceVariant),
             ),
@@ -329,6 +343,7 @@ class _ScheduleEmptyState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return SectionCard(
       child: Column(
         children: [
@@ -337,11 +352,18 @@ class _ScheduleEmptyState extends StatelessWidget {
                 ? Icons.filter_alt_off_outlined
                 : Icons.event_available_outlined,
             title: hasFilteredSessions
-                ? 'No sessions match this filter'
-                : 'No sessions on this day',
+                ? l.tr('No sessions match this filter',
+                    'Aucune session ne correspond à ce filtre')
+                : l.tr('No sessions on this day', 'Aucune session ce jour-là'),
             subtitle: hasFilteredSessions
-                ? 'Try another filter to view the remaining sessions.'
-                : 'Use the open time for care-plan reviews or preparation.',
+                ? l.tr(
+                    'Try another filter to view the remaining sessions.',
+                    'Essaie un autre filtre pour voir les sessions restantes.',
+                  )
+                : l.tr(
+                    'Use the open time for care-plan reviews or preparation.',
+                    'Utilise ce créneau pour préparer ou revoir les plans de soins.',
+                  ),
           ),
           if (hasFilteredSessions)
             Padding(
@@ -349,7 +371,8 @@ class _ScheduleEmptyState extends StatelessWidget {
               child: OutlinedButton.icon(
                 onPressed: onClearFilter,
                 icon: const Icon(Icons.restart_alt),
-                label: const Text('Show all sessions'),
+                label:
+                    Text(l.tr('Show all sessions', 'Voir toutes les sessions')),
               ),
             ),
         ],
@@ -398,7 +421,7 @@ class _SessionCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      session.title,
+                      _localizedSessionTitle(context, session.title),
                       style: Theme.of(context)
                           .textTheme
                           .titleSmall
@@ -406,7 +429,7 @@ class _SessionCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      session.detail,
+                      _localizedSessionDetail(context, session.detail),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(color: cs.onSurfaceVariant),
@@ -513,29 +536,35 @@ class _SessionDetailsSheet extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              session.title,
+              _localizedSessionTitle(context, session.title),
               style: Theme.of(context)
                   .textTheme
                   .headlineSmall
                   ?.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 8),
-            Text(session.detail, style: TextStyle(color: cs.onSurfaceVariant)),
+            Text(
+              _localizedSessionDetail(context, session.detail),
+              style: TextStyle(color: cs.onSurfaceVariant),
+            ),
             const SizedBox(height: 18),
             _DetailsRow(
               icon: Icons.schedule_outlined,
-              label: 'Time',
+              label: context.l10n.tr('Time', 'Heure'),
               value: '${session.time} · ${session.duration}',
             ),
             _DetailsRow(
               icon: presentation.icon,
-              label: 'Status',
+              label: context.l10n.tr('Status', 'Statut'),
               value: presentation.label,
               color: presentation.color,
             ),
             const SizedBox(height: 10),
             Text(
-              'This local preview does not identify a patient, change a care record, or send notifications.',
+              context.l10n.tr(
+                'This planning area does not identify a patient, change a care record, or send notifications.',
+                'Ce planning n’identifie pas de patient, ne modifie aucun dossier de soins et n’envoie pas de notification.',
+              ),
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: cs.onSurfaceVariant,
                   ),
@@ -545,18 +574,20 @@ class _SessionDetailsSheet extends StatelessWidget {
               OutlinedButton.icon(
                 onPressed: () => Navigator.of(context).pop(false),
                 icon: const Icon(Icons.check_circle_outline),
-                label: const Text('Session complete'),
+                label: Text(
+                    context.l10n.tr('Session complete', 'Session terminée')),
               )
             else
               FilledButton.icon(
                 onPressed: () => Navigator.of(context).pop(true),
                 icon: const Icon(Icons.check_circle_outline),
-                label: const Text('Mark complete in preview'),
+                label: Text(context.l10n.tr('Mark session complete',
+                    'Marquer la session comme terminée')),
               ),
             const SizedBox(height: 8),
             TextButton(
               onPressed: () => Navigator.of(context).pop(false),
-              child: const Text('Close'),
+              child: Text(context.l10n.tr('Close', 'Fermer')),
             ),
           ],
         ),
@@ -638,15 +669,77 @@ class _PreviewSession {
   final _SessionStatus status;
 }
 
-enum _ScheduleFilter {
-  all('All sessions'),
-  scheduled('Scheduled'),
-  needsReview('Needs review');
-
-  const _ScheduleFilter(this.label);
-
-  final String label;
+String _localizedScheduleDay(BuildContext context, String label) {
+  final l = context.l10n;
+  return switch (label) {
+    'Mon' => l.tr('Mon', 'Lun'),
+    'Tue' => l.tr('Tue', 'Mar'),
+    'Wed' => l.tr('Wed', 'Mer'),
+    'Thu' => l.tr('Thu', 'Jeu'),
+    'Fri' => l.tr('Fri', 'Ven'),
+    _ => label,
+  };
 }
+
+String _scheduleFilterLabel(BuildContext context, _ScheduleFilter filter) {
+  final l = context.l10n;
+  return switch (filter) {
+    _ScheduleFilter.all => l.tr('All sessions', 'Toutes les sessions'),
+    _ScheduleFilter.scheduled => l.tr('Scheduled', 'Planifiées'),
+    _ScheduleFilter.needsReview => l.tr('Needs review', 'À examiner'),
+  };
+}
+
+String _localizedSessionTitle(BuildContext context, String title) {
+  final l = context.l10n;
+  return switch (title) {
+    'New consultation' => l.tr('New consultation', 'Nouvelle consultation'),
+    'Care-plan follow-up' =>
+      l.tr('Care-plan follow-up', 'Suivi du plan de soins'),
+    'Clinical review' => l.tr('Clinical review', 'Revue clinique'),
+    'Medication check-in' => l.tr('Medication check-in', 'Point médicaments'),
+    'Care coordination' => l.tr('Care coordination', 'Coordination des soins'),
+    'Follow-up consultation' =>
+      l.tr('Follow-up consultation', 'Consultation de suivi'),
+    _ => title,
+  };
+}
+
+String _localizedSessionDetail(BuildContext context, String detail) {
+  final l = context.l10n;
+  return switch (detail) {
+    'Initial sickle-cell care discussion' => l.tr(
+        'Initial sickle-cell care discussion',
+        'Premier échange sur la prise en charge de la drépanocytose',
+      ),
+    'Review support plan and next steps' => l.tr(
+        'Review support plan and next steps',
+        'Revoir le plan d’accompagnement et les prochaines étapes',
+      ),
+    'Routine clinician review' =>
+      l.tr('Routine clinician review', 'Revue clinique de routine'),
+    'Medication reminder discussion' => l.tr(
+        'Medication reminder discussion',
+        'Échange sur les rappels de médicaments',
+      ),
+    'Coordinate a facility referral' => l.tr(
+        'Coordinate a facility referral',
+        'Coordonner une orientation vers un établissement',
+      ),
+    'Review goals and support needs' => l.tr(
+        'Review goals and support needs',
+        'Revoir les objectifs et besoins d’accompagnement',
+      ),
+    'Review recent self-management notes' => l.tr(
+        'Review recent self-management notes',
+        'Revoir les notes d’auto-suivi récentes',
+      ),
+    'Planned check-in' => l.tr('Planned check-in', 'Point de suivi prévu'),
+    _ => detail,
+  };
+}
+
+enum _ScheduleFilter { all, scheduled, needsReview }
 
 enum _SessionStatus { confirmed, needsReview, completed }
 
@@ -662,19 +755,20 @@ class _StatusPresentation {
   final Color color;
 
   factory _StatusPresentation.of(BuildContext context, _SessionStatus status) {
+    final l = context.l10n;
     return switch (status) {
-      _SessionStatus.confirmed => const _StatusPresentation(
-          label: 'Scheduled',
+      _SessionStatus.confirmed => _StatusPresentation(
+          label: l.tr('Scheduled', 'Planifiée'),
           icon: Icons.event_available_outlined,
           color: Color(0xFF4966C5),
         ),
-      _SessionStatus.needsReview => const _StatusPresentation(
-          label: 'Needs review',
+      _SessionStatus.needsReview => _StatusPresentation(
+          label: l.tr('Needs review', 'À examiner'),
           icon: Icons.fact_check_outlined,
           color: Color(0xFFB26A00),
         ),
-      _SessionStatus.completed => const _StatusPresentation(
-          label: 'Complete',
+      _SessionStatus.completed => _StatusPresentation(
+          label: l.tr('Complete', 'Terminée'),
           icon: Icons.check_circle_outline,
           color: Color(0xFF198754),
         ),

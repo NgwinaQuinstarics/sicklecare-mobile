@@ -30,6 +30,8 @@ import 'package:sicklecare_app/screens/doctor/doctor_verification_status_screen.
 import 'package:sicklecare_app/screens/facilities/facilities_screen.dart';
 import 'package:sicklecare_app/screens/facilities/facility_detail_screen.dart';
 import 'package:sicklecare_app/theme/app_theme.dart';
+import 'package:sicklecare_app/utils/auth_error_message.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 Widget previewApp(
   Widget child, {
@@ -73,6 +75,44 @@ class _ControlledCareUiRepository implements CareUiRepository {
 }
 
 void main() {
+  test('authentication errors use safe localized guidance', () {
+    final french = L10n(true);
+    final english = L10n(false);
+
+    expect(
+      userFriendlyAuthError(
+        FirebaseAuthException(code: 'wrong-password'),
+        french,
+        fallback: french.loginFailed,
+      ),
+      french.invalidSignInCredentials,
+    );
+    expect(
+      userFriendlyAuthError(
+        FirebaseAuthException(code: 'email-already-in-use'),
+        french,
+        fallback: french.accountCreationFailed,
+      ),
+      french.accountAlreadyExists,
+    );
+    expect(
+      userFriendlyAuthError(
+        Exception('network unavailable'),
+        english,
+        fallback: english.loginFailed,
+      ),
+      english.networkError,
+    );
+    expect(
+      userFriendlyAuthError(
+        Exception('unexpected provider message'),
+        french,
+        fallback: french.passwordResetFailed,
+      ),
+      french.passwordResetFailed,
+    );
+  });
+
   testWidgets('role selection separates warrior and clinician paths',
       (tester) async {
     await tester.pumpWidget(previewApp(const RoleSelectionScreen()));
@@ -89,6 +129,42 @@ void main() {
       find.text('Clinician onboarding is a UI preview', skipOffstage: false),
       findsNothing,
     );
+  });
+
+  testWidgets('role selection stays readable in French on a narrow phone',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(320, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      previewApp(
+        const RoleSelectionScreen(),
+        locale: const Locale('fr'),
+        textScaler: const TextScaler.linear(1.3),
+      ),
+    );
+
+    expect(find.text('Choisis ton parcours SickleCare'), findsOneWidget);
+    expect(find.text('Je vis avec la drépanocytose'), findsOneWidget);
+    expect(find.text('Créer mon compte'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    final scrollable = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(
+      find.text('Créer mon profil professionnel'),
+      300,
+      scrollable: scrollable,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Créer mon profil professionnel'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Se connecter'),
+      300,
+      scrollable: scrollable,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Se connecter'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('back from role selection returns to sign in', (tester) async {
@@ -317,7 +393,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('Espace de soins'), findsOneWidget);
-    expect(find.text('Aperçu de l’espace clinicien'), findsOneWidget);
+    expect(find.text('Espace professionnel'), findsOneWidget);
     final scrollable = find.byType(Scrollable).first;
     await tester.scrollUntilVisible(
       find.text('Ton profil professionnel est vérifié'),
@@ -439,19 +515,64 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('Mon'));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text('New consultation'),
-      300,
-      scrollable: find.byType(Scrollable).first,
+    final newConsultation = find.text('New consultation');
+    await tester.fling(
+      find.byKey(const Key('doctor-schedule-list')),
+      const Offset(0, -320),
+      1000,
     );
-    expect(find.text('New consultation'), findsOneWidget);
-    await tester.tap(find.text('New consultation'));
     await tester.pumpAndSettle();
-    expect(find.text('Mark complete in preview'), findsOneWidget);
-    await tester.tap(find.text('Mark complete in preview'));
+    await tester.ensureVisible(newConsultation);
+    expect(newConsultation, findsOneWidget);
+    await tester.tap(newConsultation);
+    await tester.pumpAndSettle();
+    expect(find.text('Mark session complete'), findsOneWidget);
+    await tester.tap(find.text('Mark session complete'));
     await tester.pumpAndSettle();
 
     expect(find.text('Complete'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('doctor schedule stays usable in French on a narrow phone',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(320, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+
+    await tester.pumpWidget(
+      previewApp(
+        const DoctorScheduleScreen(),
+        locale: const Locale('fr'),
+        textScaler: const TextScaler.linear(1.3),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Planning'), findsOneWidget);
+    final scheduleScrollable = find.descendant(
+      of: find.byKey(const Key('doctor-schedule-list')),
+      matching: find.byType(Scrollable),
+    );
+    await tester.scrollUntilVisible(
+      find.text('Nouvelle consultation'),
+      300,
+      scrollable: scheduleScrollable.first,
+    );
+    expect(find.text('Nouvelle consultation'), findsOneWidget);
+    await tester.fling(
+      find.byKey(const Key('doctor-schedule-list')),
+      const Offset(0, 1000),
+      1000,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Jeu'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Aucune session ce jour-là'),
+      300,
+      scrollable: scheduleScrollable.first,
+    );
+    expect(find.text('Aucune session ce jour-là'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -1397,7 +1518,7 @@ void main() {
     await tester.pumpAndSettle();
 
     final attachDocument =
-        find.widgetWithText(OutlinedButton, 'Attach preview document');
+        find.widgetWithText(OutlinedButton, 'Attach a document');
     await tester.dragUntilVisible(
       attachDocument,
       find.byType(Scrollable).first,
@@ -1408,7 +1529,43 @@ void main() {
     expect(find.text('Reference number (optional)'), findsOneWidget);
     await tester.tap(attachDocument);
     await tester.pumpAndSettle();
-    expect(find.text('Attach a preview document'), findsOneWidget);
+    expect(find.text('Choose a document'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('credential submission stays usable in French on a narrow phone',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(320, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final provider = CareUiProvider(autoLoad: false);
+    await provider.load();
+
+    await tester.pumpWidget(
+      previewApp(
+        const CredentialSubmissionScreen(
+          verificationStatus: DoctorVerificationStatus.pending,
+        ),
+        provider: provider,
+        locale: const Locale('fr'),
+        textScaler: const TextScaler.linear(1.3),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Envoyer des justificatifs'), findsOneWidget);
+    final attachDocument =
+        find.widgetWithText(OutlinedButton, 'Joindre un document');
+    await tester.dragUntilVisible(
+      attachDocument,
+      find.byType(Scrollable).first,
+      const Offset(0, -300),
+    );
+    await tester.ensureVisible(attachDocument);
+    await tester.pumpAndSettle();
+    expect(find.text('Numéro de référence (facultatif)'), findsOneWidget);
+    await tester.tap(attachDocument);
+    await tester.pumpAndSettle();
+    expect(find.text('Choisir un document'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -1450,7 +1607,7 @@ void main() {
       'Preview Medical Council',
     );
     final attachDocument =
-        find.widgetWithText(OutlinedButton, 'Attach preview document');
+        find.widgetWithText(OutlinedButton, 'Attach a document');
     await tester.ensureVisible(attachDocument);
     await tester.tap(attachDocument);
     await tester.pumpAndSettle();

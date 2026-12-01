@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'l10n/strings.dart';
 import 'constants/app_strings.dart';
 import 'auth_gate.dart';
+import 'utils/auth_error_message.dart';
 import 'widgets/section_card.dart';
 
 class SignupScreen extends StatefulWidget {
@@ -109,15 +110,13 @@ class _SignupScreenState extends State<SignupScreen> {
       _finishSignup();
     } on FirebaseAuthException catch (e) {
       if (!mounted) return;
-      final msg = e.message?.toLowerCase() ?? '';
-      if (e.code == 'network-request-failed' ||
-          msg.contains('failed to connect') ||
-          msg.contains('connection reset') ||
-          msg.contains('socketexception')) {
-        setState(() => _error = context.l10n.networkError);
-      } else {
-        setState(() => _error = _signupErrorMessage(e, l));
-      }
+      setState(
+        () => _error = userFriendlyAuthError(
+          e,
+          l,
+          fallback: l.accountCreationFailed,
+        ),
+      );
     } catch (e) {
       if (!mounted) return;
       final str = e.toString().toLowerCase();
@@ -126,45 +125,15 @@ class _SignupScreenState extends State<SignupScreen> {
         _finishSignup();
         return;
       }
-      if (str.contains('socketexception') ||
-          str.contains('failed to connect') ||
-          str.contains('connection reset') ||
-          str.contains('network') ||
-          str.contains('clientexception')) {
-        setState(() => _error = context.l10n.networkError);
-      } else {
-        setState(() => _error = e.toString());
-      }
+      setState(
+        () => _error = userFriendlyAuthError(
+          e,
+          l,
+          fallback: l.accountCreationFailed,
+        ),
+      );
     } finally {
       if (mounted) setState(() => _loading = false);
-    }
-  }
-
-  String _signupErrorMessage(FirebaseAuthException error, L10n l) {
-    switch (error.code) {
-      case 'email-already-in-use':
-        return l.tr(
-          'An account already uses this email. Try signing in instead.',
-          'Un compte utilise déjà cet e-mail. Essaie plutôt de te connecter.',
-        );
-      case 'invalid-email':
-        return l.validEmail;
-      case 'weak-password':
-        return l.tr(
-          'Choose a password with at least 6 characters.',
-          'Choisis un mot de passe d’au moins 6 caractères.',
-        );
-      case 'operation-not-allowed':
-        return l.tr(
-          'Account creation is unavailable right now. Please try again later.',
-          'La création de compte est indisponible pour le moment. Réessaie plus tard.',
-        );
-      default:
-        return error.message ??
-            l.tr(
-              'We could not create your account. Please try again.',
-              'Nous n’avons pas pu créer ton compte. Réessaie.',
-            );
     }
   }
 

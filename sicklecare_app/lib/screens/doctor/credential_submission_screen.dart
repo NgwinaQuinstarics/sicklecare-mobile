@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../l10n/strings.dart';
 import '../../models/doctor_profile.dart';
 import '../../providers/care_ui_provider.dart';
 import '../../widgets/section_card.dart';
@@ -48,6 +49,7 @@ class _CredentialSubmissionScreenState
   }
 
   Future<void> _choosePreviewDocument() async {
+    final l = context.l10n;
     final choice = await showModalBottomSheet<String>(
       context: context,
       isScrollControlled: true,
@@ -64,12 +66,15 @@ class _CredentialSubmissionScreenState
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Attach a preview document',
+                    l.tr('Choose a document', 'Choisir un document'),
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'File upload will be connected only after storage, privacy, and review requirements are agreed.',
+                    l.tr(
+                      'Secure document upload will be available once storage and verification are connected.',
+                      'L’envoi sécurisé de documents sera disponible lorsque le stockage et la vérification seront connectés.',
+                    ),
                     style: TextStyle(
                       color: Theme.of(context).colorScheme.onSurfaceVariant,
                     ),
@@ -99,7 +104,8 @@ class _CredentialSubmissionScreenState
   Future<void> _submit() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     if (_selectedFileLabel == null) {
-      setState(() => _error = 'Choose a preview document to continue.');
+      setState(() => _error = context.l10n.tr('Choose a document to continue.',
+          'Choisis un document pour continuer.'));
       return;
     }
 
@@ -121,13 +127,21 @@ class _CredentialSubmissionScreenState
     if (!mounted) return;
     setState(() => _submitting = false);
     if (!wasSaved) {
-      setState(() => _error = context.read<CareUiProvider>().errorMessage);
+      setState(
+        () => _error = context.l10n.tr(
+          'We could not add this credential. Please try again.',
+          'Nous n’avons pas pu ajouter ce justificatif. Réessaie.',
+        ),
+      );
       return;
     }
 
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Credential added to this UI preview for review.'),
+      SnackBar(
+        content: Text(context.l10n.tr(
+          'Credential details saved locally. No document has been uploaded yet.',
+          'Les informations du justificatif sont enregistrées localement. Aucun document n’a encore été envoyé.',
+        )),
       ),
     );
     Navigator.pop(context);
@@ -136,11 +150,14 @@ class _CredentialSubmissionScreenState
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final l = context.l10n;
     final profile = context.watch<CareUiProvider>().doctorProfile;
     final verificationStatus =
         profile?.verificationStatus ?? widget.verificationStatus;
     return Scaffold(
-      appBar: AppBar(title: const Text('Submit credentials')),
+      appBar: AppBar(
+        title: Text(l.tr('Submit credentials', 'Envoyer des justificatifs')),
+      ),
       body: SafeArea(
         top: false,
         child: Center(
@@ -155,18 +172,27 @@ class _CredentialSubmissionScreenState
                 children: [
                   DoctorStatusBanner(
                     status: verificationStatus,
-                    title: 'Credential review',
-                    message: verificationStatus ==
-                            DoctorVerificationStatus.rejected
-                        ? 'Update the requested document and submit the revised version.'
-                        : 'Add professional documentation for the verification workflow.',
+                    title:
+                        l.tr('Credential review', 'Examen des justificatifs'),
+                    message:
+                        verificationStatus == DoctorVerificationStatus.rejected
+                            ? l.tr(
+                                'Update the requested document and submit the revised version.',
+                                'Mets à jour le document demandé et soumets la version révisée.',
+                              )
+                            : l.tr(
+                                'Add professional documentation for the verification workflow.',
+                                'Ajoute des documents professionnels pour la vérification.',
+                              ),
                   ),
                   const SizedBox(height: 16),
                   StatusBanner(
                     tone: StatusBannerTone.info,
-                    title: 'Temporary submission flow',
-                    message:
-                        'Documents are represented by a local preview selection only. Nothing is uploaded or retained outside this session.',
+                    title: l.tr('Prepare a document', 'Préparer un document'),
+                    message: l.tr(
+                      'This step records document details locally. It does not upload or retain a file outside this session.',
+                      'Cette étape enregistre les informations localement. Elle n’envoie ni ne conserve de fichier hors de cette session.',
+                    ),
                   ),
                   const SizedBox(height: 18),
                   SectionCard(
@@ -174,7 +200,8 @@ class _CredentialSubmissionScreenState
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Credential details',
+                          l.tr('Credential details',
+                              'Informations du justificatif'),
                           style:
                               Theme.of(context).textTheme.titleMedium?.copyWith(
                                     fontWeight: FontWeight.w700,
@@ -184,15 +211,17 @@ class _CredentialSubmissionScreenState
                         DropdownButtonFormField<String>(
                           initialValue: _credentialType,
                           isExpanded: true,
-                          decoration: const InputDecoration(
-                            labelText: 'Document type',
-                            prefixIcon: Icon(Icons.badge_outlined),
+                          decoration: InputDecoration(
+                            labelText:
+                                l.tr('Document type', 'Type de document'),
+                            prefixIcon: const Icon(Icons.badge_outlined),
                           ),
                           items: _credentialTypes
                               .map(
                                 (type) => DropdownMenuItem(
                                   value: type,
-                                  child: Text(type),
+                                  child:
+                                      Text(_credentialTypeLabel(context, type)),
                                 ),
                               )
                               .toList(growable: false),
@@ -208,23 +237,32 @@ class _CredentialSubmissionScreenState
                         TextFormField(
                           controller: _issuerController,
                           textCapitalization: TextCapitalization.words,
-                          decoration: const InputDecoration(
-                            labelText: 'Issuing organisation',
-                            hintText: 'Medical council or training institution',
-                            prefixIcon: Icon(Icons.account_balance_outlined),
+                          decoration: InputDecoration(
+                            labelText: l.tr('Issuing organisation',
+                                'Organisation émettrice'),
+                            hintText: l.tr(
+                              'Medical council or training institution',
+                              'Ordre professionnel ou établissement de formation',
+                            ),
+                            prefixIcon:
+                                const Icon(Icons.account_balance_outlined),
                           ),
                           validator: (value) =>
                               value == null || value.trim().isEmpty
-                                  ? 'Enter the issuing organisation.'
+                                  ? l.tr(
+                                      'Enter the issuing organisation.',
+                                      'Indique l’organisation émettrice.',
+                                    )
                                   : null,
                         ),
                         const SizedBox(height: 12),
                         TextFormField(
                           controller: _referenceController,
                           textCapitalization: TextCapitalization.characters,
-                          decoration: const InputDecoration(
-                            labelText: 'Reference number (optional)',
-                            prefixIcon: Icon(Icons.tag_outlined),
+                          decoration: InputDecoration(
+                            labelText: l.tr('Reference number (optional)',
+                                'Numéro de référence (facultatif)'),
+                            prefixIcon: const Icon(Icons.tag_outlined),
                           ),
                         ),
                         const SizedBox(height: 16),
@@ -234,7 +272,8 @@ class _CredentialSubmissionScreenState
                           icon: const Icon(Icons.attach_file_outlined),
                           label: Text(
                             _selectedFileLabel == null
-                                ? 'Attach preview document'
+                                ? l.tr(
+                                    'Attach a document', 'Joindre un document')
                                 : _selectedFileLabel!,
                           ),
                         ),
@@ -248,7 +287,8 @@ class _CredentialSubmissionScreenState
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Existing credentials',
+                            l.tr('Existing credentials',
+                                'Justificatifs existants'),
                             style: Theme.of(context)
                                 .textTheme
                                 .titleMedium
@@ -258,15 +298,51 @@ class _CredentialSubmissionScreenState
                           ),
                           const SizedBox(height: 8),
                           for (final credential in profile.credentials) ...[
-                            ListTile(
-                              contentPadding: EdgeInsets.zero,
-                              leading: Icon(Icons.description_outlined,
-                                  color: cs.primary),
-                              title: Text(credential.title),
-                              subtitle: Text(credential.issuedBy),
-                              trailing: DoctorStatusPill(
-                                status: credential.status,
-                                compact: true,
+                            Padding(
+                              padding: const EdgeInsets.symmetric(vertical: 7),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Icon(Icons.description_outlined,
+                                          color: cs.primary),
+                                      const SizedBox(width: 10),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              _credentialTypeLabel(
+                                                  context, credential.title),
+                                              style: Theme.of(context)
+                                                  .textTheme
+                                                  .bodyLarge
+                                                  ?.copyWith(
+                                                    fontWeight: FontWeight.w600,
+                                                  ),
+                                            ),
+                                            const SizedBox(height: 2),
+                                            Text(
+                                              credential.issuedBy,
+                                              style: TextStyle(
+                                                color: cs.onSurfaceVariant,
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                  const SizedBox(height: 8),
+                                  DoctorStatusPill(
+                                    status: credential.status,
+                                    compact: true,
+                                  ),
+                                ],
                               ),
                             ),
                             if (credential != profile.credentials.last)
@@ -279,7 +355,8 @@ class _CredentialSubmissionScreenState
                     const SizedBox(height: 16),
                     StatusBanner(
                       tone: StatusBannerTone.error,
-                      title: 'Credential not added',
+                      title: l.tr(
+                          'Credential not added', 'Justificatif non ajouté'),
                       message: _error,
                     ),
                   ],
@@ -297,7 +374,10 @@ class _CredentialSubmissionScreenState
                           )
                         : const Icon(Icons.upload_file_outlined),
                     label: Text(
-                        _submitting ? 'Adding credential…' : 'Add for review'),
+                      _submitting
+                          ? l.tr('Adding credential…', 'Ajout du justificatif…')
+                          : l.tr('Add for review', 'Ajouter pour examen'),
+                    ),
                   ),
                 ],
               ),
@@ -307,4 +387,20 @@ class _CredentialSubmissionScreenState
       ),
     );
   }
+}
+
+String _credentialTypeLabel(BuildContext context, String type) {
+  final l = context.l10n;
+  return switch (type) {
+    'Medical practice licence' =>
+      l.tr('Medical practice licence', 'Licence d’exercice médical'),
+    'Specialty certificate' =>
+      l.tr('Specialty certificate', 'Certificat de spécialité'),
+    'Professional registration' =>
+      l.tr('Professional registration', 'Inscription professionnelle'),
+    'Facility appointment letter' => l.tr(
+        'Facility appointment letter', 'Lettre d’affectation en établissement'),
+    'Other qualification' => l.tr('Other qualification', 'Autre qualification'),
+    _ => type,
+  };
 }

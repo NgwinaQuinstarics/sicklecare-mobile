@@ -12,6 +12,7 @@ import '../../providers/reminder_provider.dart';
 import '../../providers/tracker_provider.dart';
 import '../../services/care_plan_service.dart';
 import '../../services/privacy_data_service.dart';
+import '../../utils/auth_error_message.dart';
 import '../../widgets/section_card.dart';
 import '../history_screen.dart';
 import '../profile_screen.dart';
@@ -44,6 +45,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _launch(String url) async {
+    final l = context.l10n;
     final uri = Uri.parse(url);
     try {
       await launchUrl(uri, mode: LaunchMode.inAppWebView);
@@ -51,8 +53,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       debugPrint('Error launching $url: $e');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-              content: Text('Could not open link. Please try again.')),
+          SnackBar(content: Text(l.couldNotOpenLink)),
         );
       }
     }
@@ -69,7 +70,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(l.failed(e.toString()))));
+          .showSnackBar(SnackBar(content: Text(l.couldNotExportData)));
     }
   }
 
@@ -118,7 +119,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(l.failed(e.toString()))));
+          .showSnackBar(SnackBar(content: Text(l.couldNotDeleteLocalData)));
     }
   }
 
@@ -248,14 +249,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
       Navigator.of(context).popUntil((r) => r.isFirst);
     } on FirebaseAuthException catch (e) {
       if (!mounted) return;
-      final msg = e.code == 'requires-recent-login'
-          ? l.reauthNeeded
-          : (e.message ?? '');
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
-    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            userFriendlyAuthError(
+              e,
+              l,
+              fallback: l.accountDeletionFailed,
+            ),
+          ),
+        ),
+      );
+    } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(l.failed(e.toString()))));
+          .showSnackBar(SnackBar(content: Text(l.accountDeletionFailed)));
     }
   }
 

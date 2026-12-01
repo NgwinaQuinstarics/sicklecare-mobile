@@ -5,6 +5,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'l10n/strings.dart';
 import 'screens/auth/role_selection_screen.dart';
+import 'utils/auth_error_message.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -40,27 +41,16 @@ class _LoginScreenState extends State<LoginScreen> {
         email: _email.text.trim(),
         password: _pass.text,
       );
-    } on FirebaseAuthException catch (e) {
-      final msg = e.message?.toLowerCase() ?? '';
-      if (e.code == 'network-request-failed' ||
-          msg.contains('failed to connect') ||
-          msg.contains('connection reset') ||
-          msg.contains('socketexception')) {
-        setState(() => _error = context.l10n.networkError);
-      } else {
-        setState(() => _error = e.message ?? context.l10n.loginFailed);
-      }
-    } catch (e) {
-      final str = e.toString().toLowerCase();
-      if (str.contains('socketexception') ||
-          str.contains('failed to connect') ||
-          str.contains('connection reset') ||
-          str.contains('network') ||
-          str.contains('clientexception')) {
-        setState(() => _error = context.l10n.networkError);
-      } else {
-        setState(() => _error = e.toString());
-      }
+    } catch (error) {
+      if (!mounted) return;
+      final l = context.l10n;
+      setState(
+        () => _error = userFriendlyAuthError(
+          error,
+          l,
+          fallback: l.loginFailed,
+        ),
+      );
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -94,8 +84,16 @@ class _LoginScreenState extends State<LoginScreen> {
           ),
         );
       }
-    } catch (e) {
-      if (mounted) setState(() => _error = e.toString());
+    } catch (error) {
+      if (!mounted) return;
+      final l = context.l10n;
+      setState(
+        () => _error = userFriendlyAuthError(
+          error,
+          l,
+          fallback: l.passwordResetFailed,
+        ),
+      );
     } finally {
       if (mounted) setState(() => _resetLoading = false);
     }

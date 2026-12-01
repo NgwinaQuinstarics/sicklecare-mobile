@@ -5,6 +5,7 @@ import '../../models/app_role.dart';
 import '../../providers/care_ui_provider.dart';
 import '../../signup.dart';
 import '../../widgets/section_card.dart';
+import '../../l10n/strings.dart';
 import '../doctor/doctor_registration_screen.dart';
 
 /// Selects a presentation path before onboarding. Warrior signup retains the
@@ -30,8 +31,9 @@ class RoleSelectionScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final l = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text('Choose your SickleCare path')),
+      appBar: AppBar(title: Text(l.chooseCarePath)),
       body: SafeArea(
         top: false,
         child: Center(
@@ -60,7 +62,7 @@ class RoleSelectionScreen extends StatelessWidget {
                           color: Colors.white, size: 34),
                       const SizedBox(height: 16),
                       Text(
-                        'Care designed around your role',
+                        l.roleSelectionHeroTitle,
                         style:
                             Theme.of(context).textTheme.headlineSmall?.copyWith(
                                   color: Colors.white,
@@ -69,7 +71,7 @@ class RoleSelectionScreen extends StatelessWidget {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'Choose the path that best describes how you will use SickleCare.',
+                        l.roleSelectionHeroBody,
                         style: TextStyle(
                             color: Colors.white.withValues(alpha: 0.9)),
                       ),
@@ -79,26 +81,24 @@ class RoleSelectionScreen extends StatelessWidget {
                 const SizedBox(height: 22),
                 _RoleOption(
                   icon: Icons.favorite_outline,
-                  title: 'I am a sickle-cell warrior',
-                  subtitle:
-                      'Create a personal account to track health, reminders and care information.',
-                  buttonLabel: 'Create warrior account',
+                  title: l.warriorRoleTitle,
+                  subtitle: l.warriorRoleBody,
+                  buttonLabel: l.createWarriorAccount,
                   accent: cs.primary,
                   onPressed: () => _openWarriorSignup(context),
                 ),
                 const SizedBox(height: 12),
                 _RoleOption(
                   icon: Icons.medical_services_outlined,
-                  title: 'I am a healthcare professional',
-                  subtitle:
-                      'Set up your professional profile, credentials, verification and clinician workspace.',
-                  buttonLabel: 'Create clinician profile',
+                  title: l.clinicianRoleTitle,
+                  subtitle: l.clinicianRoleBody,
+                  buttonLabel: l.createClinicianProfile,
                   accent: const Color(0xFF1976A8),
                   onPressed: () => _openDoctorRegistration(context),
                 ),
                 const SizedBox(height: 18),
                 Text(
-                  'Already have an account?',
+                  l.alreadyHaveAccount,
                   textAlign: TextAlign.center,
                   style: TextStyle(color: cs.onSurfaceVariant, height: 1.4),
                 ),
@@ -109,7 +109,7 @@ class RoleSelectionScreen extends StatelessWidget {
                         ? () => Navigator.of(context).pop()
                         : null,
                     icon: const Icon(Icons.login_outlined),
-                    label: const Text('Sign in'),
+                    label: Text(l.signIn),
                   ),
                 ),
               ],

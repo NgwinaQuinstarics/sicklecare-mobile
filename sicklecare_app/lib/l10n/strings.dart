@@ -134,6 +134,30 @@ class L10n {
       'Password reset email sent. Check your inbox or Spam folder.',
       'E-mail de réinitialisation envoyé. Vérifie ta boîte de réception ou le dossier spam.');
   String get loginFailed => tr('Login failed', 'Échec de la connexion');
+  String get invalidSignInCredentials => tr(
+      'Check your email and password, then try again.',
+      'Vérifie ton e-mail et ton mot de passe, puis réessaie.');
+  String get accountDisabled => tr(
+      'This account is unavailable. Contact support for help.',
+      'Ce compte est indisponible. Contacte l’assistance pour obtenir de l’aide.');
+  String get tooManyAuthAttempts => tr(
+      'Too many attempts. Please wait a moment, then try again.',
+      'Trop de tentatives. Attends un instant, puis réessaie.');
+  String get authServiceUnavailable => tr(
+      'This service is unavailable right now. Please try again later.',
+      'Ce service est indisponible pour le moment. Réessaie plus tard.');
+  String get accountAlreadyExists => tr(
+      'An account already uses this email. Try signing in instead.',
+      'Un compte utilise déjà cet e-mail. Essaie plutôt de te connecter.');
+  String get chooseStrongerPassword => tr(
+      'Choose a password with at least 6 characters.',
+      'Choisis un mot de passe d’au moins 6 caractères.');
+  String get accountCreationFailed => tr(
+      'We could not create your account. Please try again.',
+      'Nous n’avons pas pu créer ton compte. Réessaie.');
+  String get passwordResetFailed => tr(
+      'We could not send the reset email. Please try again.',
+      'Nous n’avons pas pu envoyer l’e-mail de réinitialisation. Réessaie.');
   String get networkError => tr(
       'Network error. Please check your internet connection or disable your VPN and try again.',
       "Erreur de connexion. Veuillez vérifier votre connexion Internet ou désactiver votre VPN, puis réessayer.");
@@ -145,6 +169,31 @@ class L10n {
       "J'accepte les conditions d'utilisation");
   String get mustAcceptTerms => tr('Please accept the terms to continue',
       'Veuillez accepter les conditions pour continuer');
+
+  // ---- Choose a care path ----
+  String get chooseCarePath =>
+      tr('Choose your SickleCare path', 'Choisis ton parcours SickleCare');
+  String get roleSelectionHeroTitle =>
+      tr('Care designed around your role', 'Des soins pensés pour ton rôle');
+  String get roleSelectionHeroBody => tr(
+      'Choose the path that best describes how you will use SickleCare.',
+      'Choisis le parcours qui décrit le mieux ton utilisation de SickleCare.');
+  String get warriorRoleTitle =>
+      tr('I am a sickle-cell warrior', 'Je vis avec la drépanocytose');
+  String get warriorRoleBody => tr(
+      'Create a personal account to track health, reminders and care information.',
+      'Crée un compte personnel pour suivre ta santé, tes rappels et tes soins.');
+  String get createWarriorAccount =>
+      tr('Create warrior account', 'Créer mon compte');
+  String get clinicianRoleTitle =>
+      tr('I am a healthcare professional', 'Je suis professionnel de santé');
+  String get clinicianRoleBody => tr(
+      'Set up your professional profile, credentials, verification and clinician workspace.',
+      'Crée ton profil professionnel, ajoute tes justificatifs et organise ton espace de soins.');
+  String get createClinicianProfile =>
+      tr('Create clinician profile', 'Créer mon profil professionnel');
+  String get alreadyHaveAccount =>
+      tr('Already have an account?', 'Tu as déjà un compte ?');
 
   // ---- Tracker ----
   String get trackerTitle => tr('Check-in', 'Check-in');
@@ -281,6 +330,15 @@ class L10n {
   String get language => tr('Language', 'Langue');
   String get appVersion => tr('App version', "Version de l'app");
   String get website => tr('Visit our website', 'Visiter le site web');
+  String get couldNotOpenLink => tr(
+      'Could not open the link. Please try again.',
+      'Impossible d’ouvrir le lien. Réessaie.');
+  String get couldNotExportData => tr(
+      'We could not export your data. Please try again.',
+      'Nous n’avons pas pu exporter tes données. Réessaie.');
+  String get couldNotDeleteLocalData => tr(
+      'We could not delete the local health data. Please try again.',
+      'Nous n’avons pas pu supprimer les données santé locales. Réessaie.');
   String get deleteAccount => tr('Delete account', 'Supprimer le compte');
   String get deleteAccountConfirm =>
       tr('Delete your account?', 'Supprimer ton compte ?');
@@ -288,6 +346,9 @@ class L10n {
       'This permanently deletes your account and data. This cannot be undone.',
       'Cela supprime définitivement ton compte et tes données. Action irréversible.');
   String get accountDeleted => tr('Account deleted', 'Compte supprimé');
+  String get accountDeletionFailed => tr(
+      'We could not delete your account. Please try again.',
+      'Nous n’avons pas pu supprimer ton compte. Réessaie.');
   String get reauthNeeded => tr(
       'Please sign out and sign in again, then retry.',
       'Déconnecte-toi puis reconnecte-toi, et réessaie.');
