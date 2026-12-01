@@ -25,8 +25,6 @@ class AppointmentRequestScreen extends StatefulWidget {
 }
 
 class _AppointmentRequestScreenState extends State<AppointmentRequestScreen> {
-  final List<_AppointmentRequest> _requests = <_AppointmentRequest>[];
-
   Future<void> _openRequestForm() async {
     final draft = await showModalBottomSheet<_AppointmentDraft>(
       context: context,
@@ -38,25 +36,15 @@ class _AppointmentRequestScreenState extends State<AppointmentRequestScreen> {
     if (draft == null || !mounted) return;
 
     final createdAt = DateTime.now();
-    final request = _AppointmentRequest(
+    final request = AppointmentRequestPreview(
       id: 'appointment-${createdAt.microsecondsSinceEpoch}',
-      facility: draft.facility,
-      careTeam: draft.careTeam,
+      facilityName: draft.facility,
+      careTeamName: draft.careTeam,
       preferredTiming: draft.preferredTiming,
       note: draft.note,
       createdAt: createdAt,
     );
-    setState(() => _requests.insert(0, request));
-    context.read<CareUiProvider>().addTimelineEvent(
-          HealthTimelineEvent(
-            id: request.id,
-            occurredAt: createdAt,
-            type: HealthTimelineEventType.appointment,
-            title: 'Appointment request saved in preview',
-            description:
-                '${request.facility} · ${request.preferredTiming} · Not sent to a care team.',
-          ),
-        );
+    context.read<CareUiProvider>().addAppointmentRequest(request);
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
         content: Text('Appointment request saved in this preview session.'),
@@ -67,6 +55,7 @@ class _AppointmentRequestScreenState extends State<AppointmentRequestScreen> {
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
+    final requests = context.watch<CareUiProvider>().appointmentRequests;
     return Scaffold(
       appBar: AppBar(title: Text(l.tr('Appointments', 'Rendez-vous'))),
       body: SafeArea(
@@ -99,7 +88,7 @@ class _AppointmentRequestScreenState extends State<AppointmentRequestScreen> {
                     'Create a local request preview, then use it to organise questions for your care team.',
                     'Crée un aperçu de demande local, puis utilise-le pour organiser tes questions pour l’équipe de soins.',
                   ),
-                  requestCount: _requests.length,
+                  requestCount: requests.length,
                 ),
                 const SizedBox(height: 18),
                 FilledButton.icon(
@@ -107,7 +96,7 @@ class _AppointmentRequestScreenState extends State<AppointmentRequestScreen> {
                   onPressed: _openRequestForm,
                   icon: const Icon(Icons.calendar_month_outlined),
                   label: Text(
-                    _requests.isEmpty
+                    requests.isEmpty
                         ? l.tr(
                             'Request an appointment', 'Demander un rendez-vous')
                         : l.tr('Create another request',
@@ -115,7 +104,7 @@ class _AppointmentRequestScreenState extends State<AppointmentRequestScreen> {
                   ),
                 ),
                 const SizedBox(height: 24),
-                if (_requests.isEmpty)
+                if (requests.isEmpty)
                   _AppointmentEmptyState(
                     title: l.tr(
                       'No appointment requests yet',
@@ -134,7 +123,7 @@ class _AppointmentRequestScreenState extends State<AppointmentRequestScreen> {
                         ),
                   ),
                   const SizedBox(height: 10),
-                  for (final request in _requests) ...[
+                  for (final request in requests) ...[
                     _AppointmentRequestCard(request: request),
                     const SizedBox(height: 10),
                   ],
@@ -285,7 +274,7 @@ class _AppointmentEmptyState extends StatelessWidget {
 class _AppointmentRequestCard extends StatelessWidget {
   const _AppointmentRequestCard({required this.request});
 
-  final _AppointmentRequest request;
+  final AppointmentRequestPreview request;
 
   @override
   Widget build(BuildContext context) {
@@ -312,7 +301,7 @@ class _AppointmentRequestCard extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: Text(
-                  request.facility,
+                  request.facilityName,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
@@ -323,7 +312,7 @@ class _AppointmentRequestCard extends StatelessWidget {
           const SizedBox(height: 14),
           _RequestDetail(
             icon: Icons.groups_2_outlined,
-            text: request.careTeam,
+            text: request.careTeamName,
           ),
           const SizedBox(height: 8),
           _RequestDetail(
@@ -379,7 +368,7 @@ class _RequestDetail extends StatelessWidget {
 class _StatusPill extends StatelessWidget {
   const _StatusPill({required this.status});
 
-  final _AppointmentRequestStatus status;
+  final AppointmentRequestStatus status;
 
   @override
   Widget build(BuildContext context) {
@@ -658,46 +647,25 @@ class _AppointmentDraft {
   final String note;
 }
 
-class _AppointmentRequest {
-  const _AppointmentRequest({
-    required this.id,
-    required this.facility,
-    required this.careTeam,
-    required this.preferredTiming,
-    required this.note,
-    required this.createdAt,
-  });
-
-  final String id;
-  final String facility;
-  final String careTeam;
-  final String preferredTiming;
-  final String note;
-  final DateTime createdAt;
-  final _AppointmentRequestStatus status = _AppointmentRequestStatus.pending;
-}
-
-enum _AppointmentRequestStatus { pending, confirmed, declined }
-
-extension on _AppointmentRequestStatus {
+extension on AppointmentRequestStatus {
   Color get color => switch (this) {
-        _AppointmentRequestStatus.pending => const Color(0xFFB54708),
-        _AppointmentRequestStatus.confirmed => const Color(0xFF067647),
-        _AppointmentRequestStatus.declined => const Color(0xFFB42318),
+        AppointmentRequestStatus.pending => const Color(0xFFB54708),
+        AppointmentRequestStatus.confirmed => const Color(0xFF067647),
+        AppointmentRequestStatus.declined => const Color(0xFFB42318),
       };
 
   IconData get icon => switch (this) {
-        _AppointmentRequestStatus.pending => Icons.hourglass_top_rounded,
-        _AppointmentRequestStatus.confirmed => Icons.check_circle_outline,
-        _AppointmentRequestStatus.declined => Icons.cancel_outlined,
+        AppointmentRequestStatus.pending => Icons.hourglass_top_rounded,
+        AppointmentRequestStatus.confirmed => Icons.check_circle_outline,
+        AppointmentRequestStatus.declined => Icons.cancel_outlined,
       };
 
   String label(L10n l) => switch (this) {
-        _AppointmentRequestStatus.pending =>
+        AppointmentRequestStatus.pending =>
           l.tr('Pending · preview', 'En attente · aperçu'),
-        _AppointmentRequestStatus.confirmed =>
+        AppointmentRequestStatus.confirmed =>
           l.tr('Confirmed · preview', 'Confirmé · aperçu'),
-        _AppointmentRequestStatus.declined =>
+        AppointmentRequestStatus.declined =>
           l.tr('Declined · preview', 'Refusé · aperçu'),
       };
 }

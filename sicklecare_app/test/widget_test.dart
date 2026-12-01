@@ -556,6 +556,17 @@ void main() {
       ),
       isTrue,
     );
+    expect(provider.appointmentRequests, hasLength(1));
+
+    // Rebuilding the route simulates returning to Appointments from another
+    // warrior tool. The local request belongs to the preview session, not the
+    // particular page instance.
+    await tester.pumpWidget(
+      previewApp(const AppointmentRequestScreen(), provider: provider),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Discuss next care visit'), findsOneWidget);
+    expect(find.text('1 local request'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -1393,6 +1404,23 @@ void main() {
     final before = provider.hydrationTodayMl;
     expect(provider.logHydration(250), isTrue);
     expect(provider.hydrationTodayMl, before + 250);
+
+    const appointmentId = 'session-only-appointment';
+    provider.addAppointmentRequest(
+      AppointmentRequestPreview(
+        id: appointmentId,
+        facilityName: 'Preview facility',
+        careTeamName: 'Preview care team',
+        preferredTiming: 'Next available',
+        createdAt: DateTime(2026, 12, 1, 9),
+      ),
+    );
+    await provider.load(force: true);
+    expect(provider.appointmentRequests.single.id, appointmentId);
+    expect(
+      provider.timeline.any((event) => event.id == appointmentId),
+      isTrue,
+    );
   });
 
   test('clinician preview state survives a fixture load', () async {

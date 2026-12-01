@@ -61,6 +61,35 @@ enum MedicationDoseStatus {
   final String timelineVerb;
 }
 
+/// A warrior's session-only appointment request preview.
+///
+/// This is deliberately not a booking, availability result, notification, or
+/// clinical record. It gives the presentation layer a stable shape to use
+/// while the facility, scheduling, and consent contracts are being agreed.
+class AppointmentRequestPreview {
+  const AppointmentRequestPreview({
+    required this.id,
+    required this.facilityName,
+    required this.careTeamName,
+    required this.preferredTiming,
+    required this.createdAt,
+    this.note = '',
+    this.status = AppointmentRequestStatus.pending,
+  });
+
+  final String id;
+  final String facilityName;
+  final String careTeamName;
+  final String preferredTiming;
+  final DateTime createdAt;
+  final String note;
+  final AppointmentRequestStatus status;
+}
+
+/// UI statuses reserved for the future scheduling contract. New local preview
+/// requests always begin as [pending].
+enum AppointmentRequestStatus { pending, confirmed, declined }
+
 /// A presentation-level crisis log. It does not encode a clinical assessment.
 class PainCrisis {
   const PainCrisis({

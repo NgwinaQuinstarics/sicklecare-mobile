@@ -35,6 +35,7 @@ class CareUiProvider extends ChangeNotifier {
   List<HealthcareFacility> _facilities = [];
   List<MedicationPlan> _medications = [];
   List<PainCrisis> _painCrises = [];
+  List<AppointmentRequestPreview> _appointmentRequests = [];
   List<HealthTimelineEvent> _timeline = [];
   int _hydrationTodayMl = 0;
   bool _hydrationReminderEnabled = true;
@@ -55,6 +56,8 @@ class CareUiProvider extends ChangeNotifier {
   List<HealthcareFacility> get facilities => List.unmodifiable(_facilities);
   List<MedicationPlan> get medications => List.unmodifiable(_medications);
   List<PainCrisis> get painCrises => List.unmodifiable(_painCrises);
+  List<AppointmentRequestPreview> get appointmentRequests =>
+      List.unmodifiable(_appointmentRequests);
   List<HealthTimelineEvent> get timeline => List.unmodifiable(_timeline);
   HealthcareFacility? get selectedFacility => _selectedFacility;
 
@@ -125,6 +128,9 @@ class CareUiProvider extends ChangeNotifier {
         ..sort((a, b) => b.startedAt.compareTo(a.startedAt));
       _timeline = List.of(data.timeline)
         ..sort((a, b) => b.occurredAt.compareTo(a.occurredAt));
+      for (final request in _appointmentRequests) {
+        _addTimelineEvent(_timelineEventForAppointmentRequest(request));
+      }
       _hydrationTodayMl = data.hydrationTodayMl;
       _selectedFacility = _facilityWithId(_selectedFacility?.id);
       _hasLoaded = true;
@@ -456,6 +462,20 @@ class CareUiProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Adds a request only to the in-memory preview session.
+  ///
+  /// The call deliberately has no network, notification, or booking side
+  /// effect. A later scheduling adapter can replace it after contracts are
+  /// agreed with facilities and care teams.
+  void addAppointmentRequest(AppointmentRequestPreview request) {
+    _appointmentRequests = [
+      request,
+      ..._appointmentRequests.where((item) => item.id != request.id),
+    ]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    _addTimelineEvent(_timelineEventForAppointmentRequest(request));
+    notifyListeners();
+  }
+
   bool logHydration(int millilitres, {DateTime? occurredAt}) {
     if (millilitres <= 0) {
       return _showValidationError('Enter an amount greater than zero.');
@@ -479,6 +499,19 @@ class CareUiProvider extends ChangeNotifier {
   void _addTimelineEvent(HealthTimelineEvent event) {
     _timeline = [event, ..._timeline.where((item) => item.id != event.id)]
       ..sort((a, b) => b.occurredAt.compareTo(a.occurredAt));
+  }
+
+  HealthTimelineEvent _timelineEventForAppointmentRequest(
+    AppointmentRequestPreview request,
+  ) {
+    return HealthTimelineEvent(
+      id: request.id,
+      occurredAt: request.createdAt,
+      type: HealthTimelineEventType.appointment,
+      title: 'Appointment request saved in preview',
+      description:
+          '${request.facilityName} · ${request.preferredTiming} · Not sent to a care team.',
+    );
   }
 
   HealthcareFacility? _facilityWithId(String? facilityId) {
