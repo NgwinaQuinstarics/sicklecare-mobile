@@ -767,6 +767,42 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('warrior health profile stays usable in French on a narrow phone',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(320, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final provider = CareUiProvider(autoLoad: false);
+    await provider.load();
+
+    await tester.pumpWidget(
+      previewApp(
+        WarriorHealthProfileScreen(profile: provider.warriorProfile!),
+        provider: provider,
+        locale: const Locale('fr'),
+        textScaler: TextScaler.linear(1.3),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Profil de santé'), findsOneWidget);
+    expect(
+      find.text('Informations essentielles', skipOffstage: false),
+      findsOneWidget,
+    );
+
+    final safetyNotes = find.text('Notes de sécurité');
+    await tester.scrollUntilVisible(
+      safetyNotes,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(
+      find.text('Facteurs déclenchants connus (séparés par des virgules)'),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets(
       'medication and hydration stays usable with larger text on a narrow phone',
       (tester) async {

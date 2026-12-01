@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../l10n/strings.dart';
 import '../../models/warrior_health_profile.dart';
 import '../../providers/care_ui_provider.dart';
 import '../../widgets/section_card.dart';
@@ -74,8 +75,14 @@ class _WarriorHealthProfileScreenState
     final goal = int.tryParse(_goal.text.trim());
     if (goal == null || goal < 250 || goal > 10000) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text('Enter a hydration goal between 250 and 10,000 ml.')),
+        SnackBar(
+          content: Text(
+            context.l10n.tr(
+              'Enter a hydration goal between 250 and 10,000 ml.',
+              'Saisis un objectif d’hydratation compris entre 250 et 10 000 ml.',
+            ),
+          ),
+        ),
       );
       return;
     }
@@ -103,19 +110,26 @@ class _WarriorHealthProfileScreenState
       _editing = false;
     });
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-          content: Text('Health profile updated in this UI preview.')),
+      SnackBar(
+        content: Text(
+          context.l10n.tr(
+            'Health profile updated in this UI preview.',
+            'Profil de santé mis à jour dans cet aperçu.',
+          ),
+        ),
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final profile =
         context.watch<CareUiProvider>().warriorProfile ?? widget.profile;
     final cs = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Health profile'),
+        title: Text(l.tr('Health profile', 'Profil de santé')),
         actions: [
           TextButton(
             onPressed: _saving
@@ -127,7 +141,9 @@ class _WarriorHealthProfileScreenState
                       setState(() => _editing = true);
                     }
                   },
-            child: Text(_editing ? 'Save' : 'Edit'),
+            child: Text(
+              _editing ? l.tr('Save', 'Enregistrer') : l.tr('Edit', 'Modifier'),
+            ),
           ),
           const SizedBox(width: 6),
         ],
@@ -146,9 +162,14 @@ class _WarriorHealthProfileScreenState
                 children: [
                   StatusBanner(
                     tone: StatusBannerTone.info,
-                    title: 'Health details preview',
-                    message:
-                        'Keep this card concise and verify care decisions with a clinician. These values stay in memory only.',
+                    title: l.tr(
+                      'Health details preview',
+                      'Aperçu des informations de santé',
+                    ),
+                    message: l.tr(
+                      'Keep this card concise and verify care decisions with a clinician. These values stay in memory only.',
+                      'Garde cette fiche concise et vérifie les décisions de soins avec un clinicien. Ces données restent uniquement en mémoire.',
+                    ),
                   ),
                   const SizedBox(height: 16),
                   SectionCard(
@@ -176,7 +197,10 @@ class _WarriorHealthProfileScreenState
                               ),
                               const SizedBox(height: 3),
                               Text(
-                                '${profile.genotype} · Blood group ${profile.bloodGroup}',
+                                l.tr(
+                                  '${profile.genotype} · Blood group ${profile.bloodGroup}',
+                                  '${profile.genotype} · Groupe sanguin ${profile.bloodGroup}',
+                                ),
                                 style: TextStyle(color: cs.onSurfaceVariant),
                               ),
                             ],
@@ -187,35 +211,42 @@ class _WarriorHealthProfileScreenState
                   ),
                   const SizedBox(height: 16),
                   _HealthSection(
-                    title: 'Essential details',
+                    title: l.tr(
+                      'Essential details',
+                      'Informations essentielles',
+                    ),
                     child: Column(
                       children: [
                         _HealthField(
                           controller: _name,
-                          label: 'Display name',
+                          label: l.tr('Display name', 'Nom affiché'),
                           icon: Icons.person_outline,
                           editing: _editing,
                           textCapitalization: TextCapitalization.words,
-                          validator: _required('a display name'),
+                          validator:
+                              _required('a display name', 'un nom affiché'),
                         ),
                         _HealthField(
                           controller: _genotype,
-                          label: 'Genotype',
+                          label: l.tr('Genotype', 'Génotype'),
                           icon: Icons.bloodtype_outlined,
                           editing: _editing,
                           textCapitalization: TextCapitalization.characters,
-                          validator: _required('a genotype'),
+                          validator: _required('a genotype', 'un génotype'),
                         ),
                         _HealthField(
                           controller: _bloodGroup,
-                          label: 'Blood group',
+                          label: l.tr('Blood group', 'Groupe sanguin'),
                           icon: Icons.water_drop_outlined,
                           editing: _editing,
                           textCapitalization: TextCapitalization.characters,
                         ),
                         _HealthField(
                           controller: _goal,
-                          label: 'Daily hydration goal (ml)',
+                          label: l.tr(
+                            'Daily hydration goal (ml)',
+                            'Objectif quotidien d’hydratation (ml)',
+                          ),
                           icon: Icons.local_drink_outlined,
                           editing: _editing,
                           keyboardType: TextInputType.number,
@@ -225,20 +256,27 @@ class _WarriorHealthProfileScreenState
                   ),
                   const SizedBox(height: 16),
                   _HealthSection(
-                    title: 'Care team',
+                    title: l.tr('Care team', 'Équipe de soins'),
                     child: Column(
                       children: [
                         _HealthField(
                           controller: _facility,
-                          label: 'Primary facility',
+                          label: l.tr(
+                            'Primary facility',
+                            'Établissement principal',
+                          ),
                           icon: Icons.local_hospital_outlined,
                           editing: _editing,
                           textCapitalization: TextCapitalization.words,
-                          validator: _required('a primary facility'),
+                          validator: _required(
+                            'a primary facility',
+                            'un établissement principal',
+                          ),
                         ),
                         _HealthField(
                           controller: _doctor,
-                          label: 'Primary clinician',
+                          label:
+                              l.tr('Primary clinician', 'Clinicien principal'),
                           icon: Icons.medical_services_outlined,
                           editing: _editing,
                           textCapitalization: TextCapitalization.words,
@@ -248,26 +286,32 @@ class _WarriorHealthProfileScreenState
                   ),
                   const SizedBox(height: 16),
                   _HealthSection(
-                    title: 'Safety notes',
+                    title: l.tr('Safety notes', 'Notes de sécurité'),
                     child: Column(
                       children: [
                         _HealthField(
                           controller: _allergies,
-                          label: 'Allergies (comma-separated)',
+                          label: l.tr(
+                            'Allergies (comma-separated)',
+                            'Allergies (séparées par des virgules)',
+                          ),
                           icon: Icons.warning_amber_outlined,
                           editing: _editing,
                           maxLines: 2,
                         ),
                         _HealthField(
                           controller: _triggers,
-                          label: 'Known triggers (comma-separated)',
+                          label: l.tr(
+                            'Known triggers (comma-separated)',
+                            'Facteurs déclenchants connus (séparés par des virgules)',
+                          ),
                           icon: Icons.bolt_outlined,
                           editing: _editing,
                           maxLines: 2,
                         ),
                         _HealthField(
                           controller: _careNotes,
-                          label: 'Care notes',
+                          label: l.tr('Care notes', 'Notes de soins'),
                           icon: Icons.note_alt_outlined,
                           editing: _editing,
                           maxLines: 3,
@@ -289,7 +333,14 @@ class _WarriorHealthProfileScreenState
                               ),
                             )
                           : const Icon(Icons.check_rounded),
-                      label: Text(_saving ? 'Saving…' : 'Save preview changes'),
+                      label: Text(
+                        _saving
+                            ? l.tr('Saving…', 'Enregistrement…')
+                            : l.tr(
+                                'Save preview changes',
+                                'Enregistrer les modifications',
+                              ),
+                      ),
                     ),
                   ],
                 ],
@@ -301,9 +352,13 @@ class _WarriorHealthProfileScreenState
     );
   }
 
-  String? Function(String?) _required(String label) {
-    return (value) =>
-        value == null || value.trim().isEmpty ? 'Enter $label.' : null;
+  String? Function(String?) _required(String englishLabel, String frenchLabel) {
+    return (value) => value == null || value.trim().isEmpty
+        ? context.l10n.tr(
+            'Enter $englishLabel.',
+            'Saisis $frenchLabel.',
+          )
+        : null;
   }
 }
 
@@ -389,7 +444,9 @@ class _HealthField extends StatelessWidget {
                 ),
                 const SizedBox(height: 2),
                 Text(
-                  controller.text.isEmpty ? 'Not added yet' : controller.text,
+                  controller.text.isEmpty
+                      ? context.l10n.tr('Not added yet', 'Pas encore renseigné')
+                      : controller.text,
                   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                         fontWeight: FontWeight.w600,
                       ),
