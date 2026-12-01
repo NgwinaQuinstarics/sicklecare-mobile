@@ -1,11 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:sicklecare_app/data/care_ui_repository.dart';
 import 'package:sicklecare_app/login.dart';
 import 'package:sicklecare_app/signup.dart';
+import 'package:sicklecare_app/l10n/strings.dart';
 import 'package:sicklecare_app/models/doctor_profile.dart';
 import 'package:sicklecare_app/models/health_tracking.dart';
 import 'package:sicklecare_app/models/healthcare_facility.dart';
@@ -33,11 +35,19 @@ Widget previewApp(
   Widget child, {
   CareUiProvider? provider,
   TextScaler? textScaler,
+  Locale? locale,
 }) {
   return ChangeNotifierProvider<CareUiProvider>.value(
     value: provider ?? CareUiProvider(),
     child: MaterialApp(
       theme: AppTheme.light(),
+      locale: locale,
+      supportedLocales: L10n.supportedLocales,
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       builder: (context, routedChild) {
         final resolvedChild = routedChild ?? const SizedBox.shrink();
         if (textScaler == null) return resolvedChild;
@@ -446,6 +456,37 @@ void main() {
       find.text('Emergency information'),
       findsOneWidget,
     );
+  });
+
+  testWidgets('care hub presents its core warrior navigation in French',
+      (tester) async {
+    final provider = CareUiProvider(autoLoad: false);
+    await provider.load();
+    await tester.pumpWidget(
+      previewApp(
+        const CareHubScreen(),
+        provider: provider,
+        locale: const Locale('fr'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Mes soins'), findsOneWidget);
+    expect(find.text('Profil de santé', skipOffstage: false), findsOneWidget);
+    final scrollable = find.byType(Scrollable).first;
+    await tester.scrollUntilVisible(
+      find.text('Rendez-vous'),
+      300,
+      scrollable: scrollable,
+    );
+    expect(find.text('Rendez-vous'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Urgence et soutien'),
+      300,
+      scrollable: scrollable,
+    );
+    expect(find.text('Urgence et soutien'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('learning library keeps topics local and ready for review',
@@ -954,13 +995,25 @@ void main() {
 
   testWidgets('facility detail stays usable on a narrow screen',
       (tester) async {
-    await tester.binding.setSurfaceSize(const Size(375, 800));
+    await tester.binding.setSurfaceSize(const Size(320, 800));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     final data = await const MockCareUiRepository().load();
 
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light(),
+        locale: const Locale('fr'),
+        supportedLocales: L10n.supportedLocales,
+        localizationsDelegates: const [
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: TextScaler.linear(1.3)),
+          child: child ?? const SizedBox.shrink(),
+        ),
         home: FacilityDetailScreen(facility: data.facilities.first),
       ),
     );
@@ -970,7 +1023,10 @@ void main() {
       find.text('Available services', skipOffstage: false),
       findsOneWidget,
     );
-    expect(find.text('Contact & hours', skipOffstage: false), findsOneWidget);
+    expect(
+      find.text('Contact et horaires', skipOffstage: false),
+      findsOneWidget,
+    );
 
     final prepareRequest =
         find.byKey(const Key('facility-request-appointment'));
@@ -980,6 +1036,7 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(prepareRequest, findsOneWidget);
+    expect(find.text('Préparer une demande'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

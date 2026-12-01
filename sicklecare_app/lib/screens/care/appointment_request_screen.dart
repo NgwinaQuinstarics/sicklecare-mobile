@@ -46,8 +46,13 @@ class _AppointmentRequestScreenState extends State<AppointmentRequestScreen> {
     );
     context.read<CareUiProvider>().addAppointmentRequest(request);
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Appointment request saved in this preview session.'),
+      SnackBar(
+        content: Text(
+          context.l10n.tr(
+            'Appointment request saved in this preview session.',
+            'Demande de rendez-vous enregistrée dans cette session d’aperçu.',
+          ),
+        ),
       ),
     );
   }

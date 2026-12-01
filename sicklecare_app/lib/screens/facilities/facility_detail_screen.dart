@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../l10n/strings.dart';
 import '../../models/healthcare_facility.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/section_card.dart';
@@ -207,8 +208,10 @@ class _FacilityDetailContent extends StatelessWidget {
                       ],
                       const SizedBox(height: 18),
                       Text(
-                        'Facility information is currently provided as a preview. '
-                        'Please confirm availability directly with the facility.',
+                        context.l10n.tr(
+                          'Facility information is currently provided as a preview. Please confirm availability directly with the facility.',
+                          'Les informations sur cet établissement sont fournies à titre d’aperçu. Confirme directement la disponibilité auprès de l’établissement.',
+                        ),
                         textAlign: TextAlign.center,
                         style:
                             tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
@@ -934,17 +937,18 @@ class _ContactPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     final cs = Theme.of(context).colorScheme;
     return SectionCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('Contact & hours',
+          Text(l.tr('Contact & hours', 'Contact et horaires'),
               style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 13),
           _ContactLine(
             icon: Icons.call_outlined,
-            title: 'Phone',
+            title: l.tr('Phone', 'Téléphone'),
             value: facility.phoneNumber,
             onTap: onCall,
           ),
@@ -952,7 +956,7 @@ class _ContactPanel extends StatelessWidget {
             const SizedBox(height: 12),
             _ContactLine(
               icon: Icons.mail_outline,
-              title: 'Email',
+              title: l.tr('Email', 'E-mail'),
               value: facility.email!,
               onTap: onEmail,
             ),
@@ -961,7 +965,7 @@ class _ContactPanel extends StatelessWidget {
             const SizedBox(height: 12),
             _ContactLine(
               icon: Icons.language_outlined,
-              title: 'Website',
+              title: l.tr('Website', 'Site web'),
               value: facility.website!,
               onTap: onWebsite,
             ),
@@ -970,7 +974,10 @@ class _ContactPanel extends StatelessWidget {
             padding: EdgeInsets.symmetric(vertical: 16),
             child: Divider(),
           ),
-          Text('Opening hours', style: Theme.of(context).textTheme.titleSmall),
+          Text(
+            l.tr('Opening hours', 'Horaires d’ouverture'),
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
           const SizedBox(height: 8),
           if (facility.openingHours.isEmpty)
             const _InlineHint(
@@ -990,20 +997,20 @@ class _ContactPanel extends StatelessWidget {
           FilledButton.icon(
             onPressed: onCall,
             icon: const Icon(Icons.call_outlined),
-            label: const Text('Call facility'),
+            label: Text(l.tr('Call facility', 'Appeler l’établissement')),
           ),
           const SizedBox(height: 9),
           OutlinedButton.icon(
             onPressed: onDirections,
             icon: const Icon(Icons.directions_outlined),
-            label: const Text('Get directions'),
+            label: Text(l.tr('Get directions', 'Itinéraire')),
           ),
           const SizedBox(height: 9),
           OutlinedButton.icon(
             key: const Key('facility-request-appointment'),
             onPressed: onRequestAppointment,
             icon: const Icon(Icons.calendar_month_outlined),
-            label: const Text('Prepare request'),
+            label: Text(l.tr('Prepare request', 'Préparer une demande')),
           ),
         ],
       ),
