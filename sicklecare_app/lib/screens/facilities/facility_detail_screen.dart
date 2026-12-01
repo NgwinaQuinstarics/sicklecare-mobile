@@ -63,7 +63,10 @@ class FacilityDetailScreen extends StatelessWidget {
     return _openUri(
       context,
       Uri(scheme: 'tel', path: facility.phoneNumber.replaceAll(' ', '')),
-      unavailableMessage: 'A phone app is not available on this device.',
+      unavailableMessage: context.l10n.tr(
+        'A phone app is not available on this device.',
+        'Aucune application téléphonique n’est disponible sur cet appareil.',
+      ),
     );
   }
 
@@ -75,7 +78,10 @@ class FacilityDetailScreen extends StatelessWidget {
         'api': '1',
         'query': coordinate,
       }),
-      unavailableMessage: 'Maps could not be opened on this device.',
+      unavailableMessage: context.l10n.tr(
+        'Maps could not be opened on this device.',
+        'La carte ne peut pas être ouverte sur cet appareil.',
+      ),
     );
   }
 
@@ -85,9 +91,14 @@ class FacilityDetailScreen extends StatelessWidget {
       Uri(
         scheme: 'mailto',
         path: facility.email,
-        queryParameters: {'subject': 'Care enquiry'},
+        queryParameters: {
+          'subject': context.l10n.tr('Care enquiry', 'Demande de soins'),
+        },
       ),
-      unavailableMessage: 'An email app is not available on this device.',
+      unavailableMessage: context.l10n.tr(
+        'An email app is not available on this device.',
+        'Aucune application e-mail n’est disponible sur cet appareil.',
+      ),
     );
   }
 
@@ -103,21 +114,28 @@ class FacilityDetailScreen extends StatelessWidget {
     return _openUri(
       context,
       website,
-      unavailableMessage: 'The facility website could not be opened.',
+      unavailableMessage: context.l10n.tr(
+        'The facility website could not be opened.',
+        'Le site web de l’établissement ne peut pas être ouvert.',
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     final title = facility.name;
+    final l = context.l10n;
     return Scaffold(
       appBar: AppBar(
           title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis)),
       body: switch (viewState) {
         FacilityDetailViewState.loading => const _FacilityDetailLoading(),
         FacilityDetailViewState.error => _FacilityDetailError(
-            message:
-                errorMessage ?? 'We could not load this facility right now.',
+            message: errorMessage ??
+                l.tr(
+                  'We could not load this facility right now.',
+                  'Cet établissement ne peut pas être chargé pour le moment.',
+                ),
             onRetry: onRetry,
           ),
         FacilityDetailViewState.content => _FacilityDetailContent(
@@ -322,31 +340,41 @@ class _FacilityOpenStatus extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.20),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.38)),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            isOpen ? Icons.circle : Icons.schedule,
-            size: 12,
-            color: Colors.white,
-          ),
-          const SizedBox(width: 5),
-          Text(
-            isOpen ? 'Open now' : 'Closed',
-            style: const TextStyle(
+    final l = context.l10n;
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 170),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.20),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.38)),
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(
+              isOpen ? Icons.circle : Icons.schedule,
+              size: 12,
               color: Colors.white,
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
             ),
-          ),
-        ],
+            const SizedBox(width: 5),
+            Flexible(
+              child: Text(
+                isOpen
+                    ? l.tr('Open now', 'Ouvert actuellement')
+                    : l.tr('Closed', 'Fermé'),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -363,6 +391,7 @@ class _FacilityHeroDetails extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -370,10 +399,10 @@ class _FacilityHeroDetails extends StatelessWidget {
           spacing: 8,
           runSpacing: 8,
           children: [
-            _HeroPill(label: facility.type.label),
+            _HeroPill(label: _facilityTypeLabel(context, facility.type)),
             if (facility.hasEmergencyCare)
-              const _HeroPill(
-                label: 'Emergency care',
+              _HeroPill(
+                label: l.tr('Emergency care', "Soins d’urgence"),
                 icon: Icons.emergency_outlined,
               ),
           ],
@@ -388,7 +417,10 @@ class _FacilityHeroDetails extends StatelessWidget {
         ),
         const SizedBox(height: 5),
         Text(
-          '${facility.city} · ${_distanceLabel(facility.distanceKm)} away',
+          l.tr(
+            '${facility.city} · ${_distanceLabel(facility.distanceKm)} away',
+            '${facility.city} · à ${_distanceLabel(facility.distanceKm)}',
+          ),
           style: TextStyle(color: Colors.white.withValues(alpha: 0.88)),
         ),
       ],
@@ -439,11 +471,15 @@ class _OverviewCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final l = context.l10n;
     return SectionCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('At a glance', style: Theme.of(context).textTheme.titleMedium),
+          Text(
+            l.tr('At a glance', 'En un coup d’œil'),
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
           const SizedBox(height: 14),
           Wrap(
             spacing: 10,
@@ -452,26 +488,31 @@ class _OverviewCard extends StatelessWidget {
               _OverviewMetric(
                 icon: Icons.near_me_outlined,
                 label: _distanceLabel(facility.distanceKm),
-                detail: 'from your area',
+                detail: l.tr('from your area', 'depuis votre zone'),
                 color: cs.primary,
               ),
               _OverviewMetric(
                 icon: Icons.medical_services_outlined,
                 label: facility.hasEmergencyCare
-                    ? 'Emergency care'
-                    : 'Scheduled care',
+                    ? l.tr('Emergency care', "Soins d’urgence")
+                    : l.tr('Scheduled care', 'Soins sur rendez-vous'),
                 detail: facility.hasEmergencyCare
-                    ? 'Available here'
-                    : 'Call before visiting',
+                    ? l.tr('Available here', 'Disponible ici')
+                    : l.tr('Call before visiting', 'Appelez avant la visite'),
                 color: facility.hasEmergencyCare
                     ? const Color(0xFFC83A4B)
                     : cs.secondary,
               ),
               _OverviewMetric(
                 icon: Icons.verified_user_outlined,
-                label:
-                    '${facility.services.where((service) => service.isAvailable).length} services',
-                detail: 'shown as available',
+                label: _availableServiceCountLabel(
+                  l,
+                  facility.services
+                      .where((service) => service.isAvailable)
+                      .length,
+                ),
+                detail:
+                    l.tr('shown as available', 'indiqués comme disponibles'),
                 color: const Color(0xFF2E9B62),
               ),
             ],
@@ -553,6 +594,7 @@ class _LocationMapCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final l = context.l10n;
     return SectionCard(
       padding: EdgeInsets.zero,
       child: Column(
@@ -576,7 +618,7 @@ class _LocationMapCard extends StatelessWidget {
                 final addressDetails = Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Address',
+                    Text(l.tr('Address', 'Adresse'),
                         style: Theme.of(context).textTheme.titleSmall),
                     const SizedBox(height: 3),
                     Text(
@@ -597,7 +639,7 @@ class _LocationMapCard extends StatelessWidget {
                 final directionsAction = TextButton.icon(
                   onPressed: onDirections,
                   icon: const Icon(Icons.directions_outlined, size: 18),
-                  label: const Text('Directions'),
+                  label: Text(l.tr('Directions', 'Itinéraire')),
                 );
 
                 if (constraints.maxWidth < 360) {
@@ -648,6 +690,7 @@ class _MapPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final l = context.l10n;
     return Container(
       color: cs.primary.withValues(alpha: 0.08),
       child: Stack(
@@ -663,12 +706,14 @@ class _MapPreview extends StatelessWidget {
           Positioned(
             left: 38,
             top: 25,
-            child: _MapRoadPill(label: 'Your area'),
+            child: _MapRoadPill(label: l.tr('Your area', 'Votre zone')),
           ),
           Positioned(
             right: 24,
             top: 42,
-            child: _MapRoadPill(label: '$distance away'),
+            child: _MapRoadPill(
+              label: l.tr('$distance away', 'à $distance'),
+            ),
           ),
           Center(
             child: Column(
@@ -817,11 +862,12 @@ class _AboutCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final l = context.l10n;
     return SectionCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('About this facility',
+          Text(l.tr('About this facility', 'À propos de cet établissement'),
               style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 8),
           Text(description, style: TextStyle(color: cs.onSurfaceVariant)),
@@ -839,23 +885,29 @@ class _ServicesCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final l = context.l10n;
     return SectionCard(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Available services',
+          Text(l.tr('Available services', 'Services disponibles'),
               style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 5),
           Text(
-            'Availability is a guide. Call ahead to confirm before your visit.',
+            l.tr(
+              'Availability is a guide. Call ahead to confirm before your visit.',
+              'La disponibilité est indicative. Appelez avant votre visite pour confirmer.',
+            ),
             style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12.5),
           ),
           const SizedBox(height: 12),
           if (services.isEmpty)
-            const _InlineHint(
+            _InlineHint(
               icon: Icons.info_outline,
-              message:
-                  'Service information will appear here when it is available.',
+              message: l.tr(
+                'Service information will appear here when it is available.',
+                'Les informations sur les services apparaîtront ici lorsqu’elles seront disponibles.',
+              ),
             )
           else
             ...services.map((service) => _ServiceTile(service: service)),
@@ -873,6 +925,7 @@ class _ServiceTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final l = context.l10n;
     final availabilityColor =
         service.isAvailable ? const Color(0xFF2E9B62) : cs.onSurfaceVariant;
     return Padding(
@@ -912,7 +965,9 @@ class _ServiceTile extends StatelessWidget {
           ),
           const SizedBox(width: 8),
           Text(
-            service.isAvailable ? 'Available' : 'Call first',
+            service.isAvailable
+                ? l.tr('Available', 'Disponible')
+                : l.tr('Call first', 'Appelez d’abord'),
             style: TextStyle(
               color: availabilityColor,
               fontWeight: FontWeight.w600,
@@ -987,10 +1042,12 @@ class _ContactPanel extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           if (facility.openingHours.isEmpty)
-            const _InlineHint(
+            _InlineHint(
               icon: Icons.schedule_outlined,
-              message:
-                  'Hours have not been shared yet. Please call before visiting.',
+              message: l.tr(
+                'Hours have not been shared yet. Please call before visiting.',
+                'Les horaires ne sont pas encore renseignés. Appelez avant votre visite.',
+              ),
             )
           else
             ...facility.openingHours.map(
@@ -1113,6 +1170,7 @@ class _FacilityDetailLoading extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final l = context.l10n;
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -1120,7 +1178,10 @@ class _FacilityDetailLoading extends StatelessWidget {
           CircularProgressIndicator(color: cs.primary),
           const SizedBox(height: 14),
           Text(
-            'Loading facility details…',
+            l.tr(
+              'Loading facility details…',
+              'Chargement des détails de l’établissement…',
+            ),
             style: TextStyle(color: cs.onSurfaceVariant),
           ),
         ],
@@ -1137,12 +1198,16 @@ class _FacilityDetailError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return Column(
       children: [
         Expanded(
           child: EmptyState(
             icon: Icons.location_off_outlined,
-            title: 'Facility details are unavailable',
+            title: l.tr(
+              'Facility details are unavailable',
+              'Les détails de l’établissement sont indisponibles',
+            ),
             subtitle: message,
           ),
         ),
@@ -1152,7 +1217,7 @@ class _FacilityDetailError extends StatelessWidget {
             child: FilledButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh),
-              label: const Text('Try again'),
+              label: Text(l.tr('Try again', 'Réessayer')),
             ),
           ),
       ],
@@ -1171,4 +1236,18 @@ IconData _typeIcon(FacilityType type) {
 String _distanceLabel(double distanceKm) {
   if (distanceKm < 1) return '${(distanceKm * 1000).round()} m';
   return '${distanceKm.toStringAsFixed(distanceKm < 10 ? 1 : 0)} km';
+}
+
+String _facilityTypeLabel(BuildContext context, FacilityType type) {
+  final l = context.l10n;
+  return switch (type) {
+    FacilityType.hospital => l.tr('Hospital', 'Hôpital'),
+    FacilityType.clinic => l.tr('Clinic', 'Clinique'),
+    FacilityType.healthCenter => l.tr('Health centre', 'Centre de santé'),
+  };
+}
+
+String _availableServiceCountLabel(L10n l, int count) {
+  if (count == 1) return l.tr('1 service', '1 service');
+  return l.tr('$count services', '$count services');
 }

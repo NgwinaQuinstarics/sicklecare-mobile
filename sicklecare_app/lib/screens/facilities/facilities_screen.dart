@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../l10n/strings.dart';
 import '../../models/healthcare_facility.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/facility_map_preview.dart';
@@ -79,6 +80,7 @@ class _FacilitiesScreenState extends State<FacilitiesScreen> {
       final searchableText = [
         facility.name,
         facility.type.label,
+        _facilityTypeLabel(context, facility.type),
         facility.address,
         facility.city,
         ...facility.services.map((service) => service.name),
@@ -139,9 +141,12 @@ class _FacilitiesScreenState extends State<FacilitiesScreen> {
     widget.onUseCurrentLocation?.call();
     if (widget.onUseCurrentLocation == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'Location access can be connected when a map and privacy flow are agreed.',
+            context.l10n.tr(
+              'Location access can be connected when a map and privacy flow are agreed.',
+              'L’accès à la position pourra être connecté après validation du parcours de confidentialité et de la carte.',
+            ),
           ),
         ),
       );
@@ -191,7 +196,7 @@ class _FacilitiesScreenState extends State<FacilitiesScreen> {
       isScrollControlled: true,
       builder: (_) => FacilityMapPreviewSheet(
         facilities: facilities,
-        locationLabel: widget.locationLabel,
+        locationLabel: _localizedLocationLabel(context, widget.locationLabel),
       ),
     );
     if (!mounted || selected == null) return;
@@ -200,12 +205,14 @@ class _FacilitiesScreenState extends State<FacilitiesScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Find care'),
+        title: Text(l.tr('Find care', 'Trouver des soins')),
         actions: [
           IconButton(
-            tooltip: 'Refresh facilities',
+            tooltip:
+                l.tr('Refresh facilities', 'Actualiser les établissements'),
             onPressed: _refresh,
             icon: const Icon(Icons.refresh),
           ),
@@ -215,11 +222,15 @@ class _FacilitiesScreenState extends State<FacilitiesScreen> {
         FacilitiesViewState.loading => const _FacilitiesLoading(),
         FacilitiesViewState.error => _FacilitiesError(
             message: widget.errorMessage ??
-                'Nearby facilities could not be loaded right now.',
+                l.tr(
+                  'Nearby facilities could not be loaded right now.',
+                  'Les établissements à proximité ne peuvent pas être chargés pour le moment.',
+                ),
             onRetry: widget.onRetry,
           ),
         FacilitiesViewState.content => _FacilitiesContent(
-            locationLabel: widget.locationLabel,
+            locationLabel:
+                _localizedLocationLabel(context, widget.locationLabel),
             searchController: _searchController,
             query: _query,
             visibleFacilities: _visibleFacilities,
@@ -301,6 +312,7 @@ class _FacilitiesContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final l = context.l10n;
     final tt = Theme.of(context).textTheme;
     return RefreshIndicator(
       onRefresh: onRefresh,
@@ -332,12 +344,18 @@ class _FacilitiesContent extends StatelessWidget {
                         onChanged: onSearchChanged,
                         textInputAction: TextInputAction.search,
                         decoration: InputDecoration(
-                          hintText: 'Search hospitals, clinics, or services',
+                          hintText: l.tr(
+                            'Search hospitals, clinics, or services',
+                            'Rechercher un hôpital, une clinique ou un service',
+                          ),
                           prefixIcon: const Icon(Icons.search),
                           suffixIcon: onClearSearch == null
                               ? null
                               : IconButton(
-                                  tooltip: 'Clear search',
+                                  tooltip: l.tr(
+                                    'Clear search',
+                                    'Effacer la recherche',
+                                  ),
                                   icon: const Icon(Icons.close),
                                   onPressed: onClearSearch,
                                 ),
@@ -352,7 +370,7 @@ class _FacilitiesContent extends StatelessWidget {
                               child: Row(
                                 children: [
                                   _QuickFilter(
-                                    label: 'All care',
+                                    label: l.tr('All care', 'Tous les soins'),
                                     selected: selectedType == null,
                                     onSelected: (_) => onTypeChanged(null),
                                   ),
@@ -360,7 +378,8 @@ class _FacilitiesContent extends StatelessWidget {
                                   ...FacilityType.values.expand(
                                     (type) => [
                                       _QuickFilter(
-                                        label: type.label,
+                                        label:
+                                            _facilityTypeLabel(context, type),
                                         selected: selectedType == type,
                                         onSelected: (_) => onTypeChanged(type),
                                       ),
@@ -384,13 +403,15 @@ class _FacilitiesContent extends StatelessWidget {
                         runSpacing: 8,
                         children: [
                           FilterChip(
-                            label: const Text('Open now'),
+                            label:
+                                Text(l.tr('Open now', 'Ouvert actuellement')),
                             selected: openNowOnly,
                             onSelected: onOpenNowChanged,
                             avatar: const Icon(Icons.schedule, size: 17),
                           ),
                           FilterChip(
-                            label: const Text('Emergency care'),
+                            label:
+                                Text(l.tr('Emergency care', "Soins d’urgence")),
                             selected: emergencyOnly,
                             onSelected: onEmergencyChanged,
                             avatar:
@@ -398,7 +419,7 @@ class _FacilitiesContent extends StatelessWidget {
                           ),
                           if (hasActiveFilters)
                             ActionChip(
-                              label: const Text('Clear all'),
+                              label: Text(l.tr('Clear all', 'Tout effacer')),
                               onPressed: onClearFilters,
                               avatar: const Icon(Icons.restart_alt, size: 17),
                             ),
@@ -412,7 +433,12 @@ class _FacilitiesContent extends StatelessWidget {
                             key: const Key('open-facility-map-preview'),
                             onPressed: onShowMap,
                             icon: const Icon(Icons.map_outlined),
-                            label: const Text('View map preview'),
+                            label: Text(
+                              l.tr(
+                                'View map preview',
+                                'Afficher l’aperçu de la carte',
+                              ),
+                            ),
                           ),
                         ),
                       ],
@@ -423,12 +449,24 @@ class _FacilitiesContent extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text('Nearby facilities', style: tt.titleLarge),
+                                Text(
+                                  l.tr(
+                                    'Nearby facilities',
+                                    'Établissements proches',
+                                  ),
+                                  style: tt.titleLarge,
+                                ),
                                 const SizedBox(height: 2),
                                 Text(
                                   visibleFacilities.isEmpty
-                                      ? 'No results found'
-                                      : '${visibleFacilities.length} ${visibleFacilities.length == 1 ? 'place' : 'places'} shown · sorted by distance',
+                                      ? l.tr(
+                                          'No results found',
+                                          'Aucun résultat trouvé',
+                                        )
+                                      : _shownFacilitiesLabel(
+                                          l,
+                                          visibleFacilities.length,
+                                        ),
                                   style: TextStyle(
                                       color: cs.onSurfaceVariant,
                                       fontSize: 12.5),
@@ -506,6 +544,7 @@ class _LocationCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final l = context.l10n;
     return SectionCard(
       padding: const EdgeInsets.all(17),
       child: LayoutBuilder(
@@ -513,7 +552,7 @@ class _LocationCard extends StatelessWidget {
           final locationDetails = Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('Showing care near',
+              Text(l.tr('Showing care near', 'Soins à proximité de'),
                   style: Theme.of(context).textTheme.titleSmall),
               const SizedBox(height: 2),
               Text(
@@ -536,7 +575,7 @@ class _LocationCard extends StatelessWidget {
           final locationAction = TextButton.icon(
             onPressed: onUseCurrentLocation,
             icon: const Icon(Icons.my_location_outlined, size: 18),
-            label: const Text('Use my location'),
+            label: Text(l.tr('Use my location', 'Utiliser ma position')),
           );
 
           if (constraints.maxWidth < 360) {
@@ -653,6 +692,7 @@ class _FacilityCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
+    final l = context.l10n;
     final statusColor = facility.isOpen ? const Color(0xFF2E9B62) : cs.error;
     final displayedServices = facility.services.take(2).toList();
     final serviceCount = facility.services.length - displayedServices.length;
@@ -689,7 +729,7 @@ class _FacilityCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 3),
                     Text(
-                      '${facility.type.label} · ${facility.city}',
+                      '${_facilityTypeLabel(context, facility.type)} · ${facility.city}',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style:
@@ -721,13 +761,15 @@ class _FacilityCard extends StatelessWidget {
             runSpacing: 7,
             children: [
               _StatusChip(
-                label: facility.isOpen ? 'Open now' : 'Closed',
+                label: facility.isOpen
+                    ? l.tr('Open now', 'Ouvert actuellement')
+                    : l.tr('Closed', 'Fermé'),
                 color: statusColor,
                 icon: facility.isOpen ? Icons.circle : Icons.schedule,
               ),
               if (facility.hasEmergencyCare)
                 _StatusChip(
-                  label: 'Emergency',
+                  label: l.tr('Emergency', 'Urgence'),
                   color: const Color(0xFFC83A4B),
                   icon: Icons.emergency_outlined,
                 ),
@@ -736,7 +778,10 @@ class _FacilityCard extends StatelessWidget {
           const SizedBox(height: 12),
           if (displayedServices.isEmpty)
             Text(
-              'Service details coming soon',
+              l.tr(
+                'Service details coming soon',
+                'Les détails des services seront bientôt disponibles',
+              ),
               style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12),
             )
           else
@@ -751,7 +796,12 @@ class _FacilityCard extends StatelessWidget {
                   ),
                 ),
                 if (serviceCount > 0)
-                  _ServiceChip(label: '+$serviceCount more'),
+                  _ServiceChip(
+                    label: l.tr(
+                      '+$serviceCount more',
+                      '+$serviceCount de plus',
+                    ),
+                  ),
               ],
             ),
           const SizedBox(height: 12),
@@ -763,7 +813,10 @@ class _FacilityCard extends StatelessWidget {
               const SizedBox(width: 5),
               Expanded(
                 child: Text(
-                  'View care details and contact options',
+                  l.tr(
+                    'View care details and contact options',
+                    'Voir les détails et les options de contact',
+                  ),
                   style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12),
                 ),
               ),
@@ -786,23 +839,33 @@ class _StatusChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.11),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, color: color, size: icon == Icons.circle ? 9 : 15),
-          const SizedBox(width: 4),
-          Text(
-            label,
-            style: TextStyle(
-                color: color, fontSize: 11.5, fontWeight: FontWeight.w700),
-          ),
-        ],
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 190),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+        decoration: BoxDecoration(
+          color: color.withValues(alpha: 0.11),
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(icon, color: color, size: icon == Icons.circle ? 9 : 15),
+            const SizedBox(width: 4),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: color,
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -842,6 +905,7 @@ class _FacilitiesEmpty extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return SectionCard(
       padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 18),
       child: Column(
@@ -849,18 +913,30 @@ class _FacilitiesEmpty extends StatelessWidget {
           EmptyState(
             icon: Icons.search_off_outlined,
             title: hasActiveFilters
-                ? 'No facilities match these filters'
-                : 'No facilities nearby yet',
+                ? l.tr(
+                    'No facilities match these filters',
+                    'Aucun établissement ne correspond à ces filtres',
+                  )
+                : l.tr(
+                    'No facilities nearby yet',
+                    'Aucun établissement à proximité pour le moment',
+                  ),
             subtitle: hasActiveFilters
-                ? 'Try broadening the search or clearing a filter.'
-                : 'Facility listings will appear here when they are available.',
+                ? l.tr(
+                    'Try broadening the search or clearing a filter.',
+                    'Élargis la recherche ou efface un filtre.',
+                  )
+                : l.tr(
+                    'Facility listings will appear here when they are available.',
+                    'Les établissements apparaîtront ici lorsqu’ils seront disponibles.',
+                  ),
           ),
           if (hasActiveFilters) ...[
             const SizedBox(height: 4),
             OutlinedButton.icon(
               onPressed: onClear,
               icon: const Icon(Icons.restart_alt),
-              label: const Text('Clear filters'),
+              label: Text(l.tr('Clear filters', 'Effacer les filtres')),
             ),
           ],
         ],
@@ -873,6 +949,7 @@ class _FacilitiesPreviewNote extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final l = context.l10n;
     return Padding(
       padding: const EdgeInsets.only(top: 12),
       child: Row(
@@ -882,7 +959,10 @@ class _FacilitiesPreviewNote extends StatelessWidget {
           const SizedBox(width: 7),
           Expanded(
             child: Text(
-              'Facility locations, distances, and availability are preview data until a verified directory and map provider are connected.',
+              l.tr(
+                'Facility locations, distances, and availability are preview data until a verified directory and map provider are connected.',
+                'Les emplacements, distances et disponibilités sont des données de démonstration jusqu’à la connexion d’un annuaire et d’un fournisseur de carte vérifiés.',
+              ),
               style: TextStyle(color: cs.onSurfaceVariant, fontSize: 11.5),
             ),
           ),
@@ -898,6 +978,7 @@ class _FacilitiesLoading extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final l = context.l10n;
     return ListView(
       padding: const EdgeInsets.all(18),
       children: [
@@ -909,7 +990,9 @@ class _FacilitiesLoading extends StatelessWidget {
                 const SizedBox(height: 30),
                 CircularProgressIndicator(color: cs.primary),
                 const SizedBox(height: 14),
-                Text('Finding care near you…',
+                Text(
+                    l.tr('Finding care near you…',
+                        'Recherche de soins à proximité…'),
                     style: TextStyle(color: cs.onSurfaceVariant)),
                 const SizedBox(height: 30),
                 ...List.generate(
@@ -996,12 +1079,16 @@ class _FacilitiesError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = context.l10n;
     return Column(
       children: [
         Expanded(
           child: EmptyState(
             icon: Icons.cloud_off_outlined,
-            title: 'Facilities are unavailable',
+            title: l.tr(
+              'Facilities are unavailable',
+              'Les établissements sont indisponibles',
+            ),
             subtitle: message,
           ),
         ),
@@ -1011,7 +1098,7 @@ class _FacilitiesError extends StatelessWidget {
             child: FilledButton.icon(
               onPressed: onRetry,
               icon: const Icon(Icons.refresh),
-              label: const Text('Try again'),
+              label: Text(l.tr('Try again', 'Réessayer')),
             ),
           ),
       ],
@@ -1045,6 +1132,7 @@ class _FacilitiesFilterSheetState extends State<_FacilitiesFilterSheet> {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final l = context.l10n;
     return SafeArea(
       child: Padding(
         padding: EdgeInsets.fromLTRB(
@@ -1068,13 +1156,18 @@ class _FacilitiesFilterSheetState extends State<_FacilitiesFilterSheet> {
               Row(
                 children: [
                   Expanded(
-                      child: Text('Filter facilities',
+                      child: Text(
+                          l.tr('Filter facilities',
+                              'Filtrer les établissements'),
                           style: Theme.of(context).textTheme.titleLarge)),
-                  TextButton(onPressed: _reset, child: const Text('Reset')),
+                  TextButton(
+                    onPressed: _reset,
+                    child: Text(l.tr('Reset', 'Réinitialiser')),
+                  ),
                 ],
               ),
               const SizedBox(height: 18),
-              Text('Facility type',
+              Text(l.tr('Facility type', 'Type d’établissement'),
                   style: Theme.of(context).textTheme.titleSmall),
               const SizedBox(height: 9),
               Wrap(
@@ -1082,14 +1175,14 @@ class _FacilitiesFilterSheetState extends State<_FacilitiesFilterSheet> {
                 runSpacing: 8,
                 children: [
                   ChoiceChip(
-                    label: const Text('All care'),
+                    label: Text(l.tr('All care', 'Tous les soins')),
                     selected: _filter.type == null,
                     onSelected: (_) => setState(
                         () => _filter = _filter.copyWith(clearType: true)),
                   ),
                   ...FacilityType.values.map(
                     (type) => ChoiceChip(
-                      label: Text(type.label),
+                      label: Text(_facilityTypeLabel(context, type)),
                       selected: _filter.type == type,
                       onSelected: (_) => setState(
                           () => _filter = _filter.copyWith(type: type)),
@@ -1098,11 +1191,15 @@ class _FacilitiesFilterSheetState extends State<_FacilitiesFilterSheet> {
                 ],
               ),
               const SizedBox(height: 18),
-              Text('Services', style: Theme.of(context).textTheme.titleSmall),
+              Text(l.tr('Services', 'Services'),
+                  style: Theme.of(context).textTheme.titleSmall),
               const SizedBox(height: 9),
               if (widget.services.isEmpty)
                 Text(
-                  'Service filters will be available when facilities share service details.',
+                  l.tr(
+                    'Service filters will be available when facilities share service details.',
+                    'Les filtres de services seront disponibles lorsque les établissements partageront leurs détails.',
+                  ),
                   style: TextStyle(color: cs.onSurfaceVariant),
                 )
               else
@@ -1111,7 +1208,7 @@ class _FacilitiesFilterSheetState extends State<_FacilitiesFilterSheet> {
                   runSpacing: 8,
                   children: [
                     FilterChip(
-                      label: const Text('Any service'),
+                      label: Text(l.tr('Any service', 'Tous les services')),
                       selected: _filter.serviceId == null,
                       onSelected: (_) => setState(
                           () => _filter = _filter.copyWith(clearService: true)),
@@ -1129,13 +1226,18 @@ class _FacilitiesFilterSheetState extends State<_FacilitiesFilterSheet> {
                   ],
                 ),
               const SizedBox(height: 20),
-              Text('Availability',
+              Text(l.tr('Availability', 'Disponibilité'),
                   style: Theme.of(context).textTheme.titleSmall),
               const SizedBox(height: 9),
               SwitchListTile.adaptive(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Open now'),
-                subtitle: const Text('Show places marked as currently open'),
+                title: Text(l.tr('Open now', 'Ouvert actuellement')),
+                subtitle: Text(
+                  l.tr(
+                    'Show places marked as currently open',
+                    'Afficher les établissements indiqués comme ouverts',
+                  ),
+                ),
                 value: _filter.openNowOnly,
                 onChanged: (value) => setState(
                   () => _filter = _filter.copyWith(openNowOnly: value),
@@ -1143,9 +1245,13 @@ class _FacilitiesFilterSheetState extends State<_FacilitiesFilterSheet> {
               ),
               SwitchListTile.adaptive(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Emergency care'),
-                subtitle:
-                    const Text('Only show facilities with emergency support'),
+                title: Text(l.tr('Emergency care', "Soins d’urgence")),
+                subtitle: Text(
+                  l.tr(
+                    'Only show facilities with emergency support',
+                    'Afficher uniquement les établissements avec un service d’urgence',
+                  ),
+                ),
                 value: _filter.emergencyOnly,
                 onChanged: (value) => setState(
                   () => _filter = _filter.copyWith(emergencyOnly: value),
@@ -1154,7 +1260,8 @@ class _FacilitiesFilterSheetState extends State<_FacilitiesFilterSheet> {
               const SizedBox(height: 16),
               FilledButton(
                 onPressed: () => Navigator.pop(context, _filter),
-                child: const Text('Show facilities'),
+                child: Text(
+                    l.tr('Show facilities', 'Afficher les établissements')),
               ),
             ],
           ),
@@ -1205,4 +1312,33 @@ IconData _facilityIcon(FacilityType type) {
 String _distanceLabel(double distanceKm) {
   if (distanceKm < 1) return '${(distanceKm * 1000).round()} m';
   return '${distanceKm.toStringAsFixed(distanceKm < 10 ? 1 : 0)} km';
+}
+
+String _facilityTypeLabel(BuildContext context, FacilityType type) {
+  final l = context.l10n;
+  return switch (type) {
+    FacilityType.hospital => l.tr('Hospital', 'Hôpital'),
+    FacilityType.clinic => l.tr('Clinic', 'Clinique'),
+    FacilityType.healthCenter => l.tr('Health centre', 'Centre de santé'),
+  };
+}
+
+String _shownFacilitiesLabel(L10n l, int count) {
+  if (count == 1) {
+    return l.tr(
+      '1 place shown · sorted by distance',
+      '1 établissement affiché · trié par distance',
+    );
+  }
+  return l.tr(
+    '$count places shown · sorted by distance',
+    '$count établissements affichés · triés par distance',
+  );
+}
+
+String _localizedLocationLabel(BuildContext context, String locationLabel) {
+  if (locationLabel == 'Your selected area') {
+    return context.l10n.tr('Your selected area', 'Votre zone sélectionnée');
+  }
+  return locationLabel;
 }

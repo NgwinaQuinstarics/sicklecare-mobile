@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../l10n/strings.dart';
 import '../models/healthcare_facility.dart';
 import 'empty_state.dart';
 import 'section_card.dart';
@@ -41,6 +42,7 @@ class _FacilityMapPreviewSheetState extends State<FacilityMapPreviewSheet> {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final l = context.l10n;
     final points = _points;
     final selected = _selected;
     return SafeArea(
@@ -74,19 +76,25 @@ class _FacilityMapPreviewSheetState extends State<FacilityMapPreviewSheet> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Facility map preview',
+                          l.tr(
+                            'Facility map preview',
+                            'Aperçu de la carte des établissements',
+                          ),
                           style: Theme.of(context).textTheme.titleLarge,
                         ),
                         const SizedBox(height: 3),
                         Text(
-                          '${points.length} ${points.length == 1 ? 'place' : 'places'} from the current results',
+                          _mapResultLabel(l, points.length),
                           style: TextStyle(color: cs.onSurfaceVariant),
                         ),
                       ],
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Close map preview',
+                    tooltip: l.tr(
+                      'Close map preview',
+                      'Fermer l’aperçu de la carte',
+                    ),
                     onPressed: () => Navigator.of(context).pop(),
                     icon: const Icon(Icons.close),
                   ),
@@ -96,12 +104,17 @@ class _FacilityMapPreviewSheetState extends State<FacilityMapPreviewSheet> {
               _PreviewDisclosure(locationLabel: widget.locationLabel),
               const SizedBox(height: 14),
               if (points.isEmpty)
-                const SectionCard(
+                SectionCard(
                   child: EmptyState(
                     icon: Icons.location_off_outlined,
-                    title: 'Map pins are unavailable',
-                    subtitle:
-                        'These preview listings do not contain usable map coordinates yet.',
+                    title: l.tr(
+                      'Map pins are unavailable',
+                      'Les repères de la carte sont indisponibles',
+                    ),
+                    subtitle: l.tr(
+                      'These preview listings do not contain usable map coordinates yet.',
+                      'Ces établissements de démonstration ne possèdent pas encore de coordonnées utilisables.',
+                    ),
                   ),
                 )
               else ...[
@@ -135,6 +148,7 @@ class _PreviewDisclosure extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final l = context.l10n;
     return Container(
       padding: const EdgeInsets.all(13),
       decoration: BoxDecoration(
@@ -148,7 +162,10 @@ class _PreviewDisclosure extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Text(
-              'This is an abstract preview for $locationLabel. It uses fixture coordinates only and does not show your live location or provide navigation.',
+              l.tr(
+                'This is an abstract preview for $locationLabel. It uses fixture coordinates only and does not show your live location or provide navigation.',
+                'Cet aperçu abstrait concerne $locationLabel. Il utilise uniquement des coordonnées de démonstration et n’affiche ni votre position en direct ni un itinéraire.',
+              ),
               style: TextStyle(color: cs.onPrimaryContainer, height: 1.3),
             ),
           ),
@@ -172,8 +189,12 @@ class _FacilityMapCanvas extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final l = context.l10n;
     return Semantics(
-      label: 'Abstract facility map with ${points.length} selectable pins',
+      label: l.tr(
+        'Abstract facility map with ${points.length} selectable pins',
+        'Carte abstraite des établissements avec ${points.length} repères sélectionnables',
+      ),
       child: AspectRatio(
         aspectRatio: 1.42,
         child: Container(
@@ -203,7 +224,9 @@ class _FacilityMapCanvas extends StatelessWidget {
                   Positioned(
                     left: 12,
                     top: 12,
-                    child: _MapLabel(label: 'Preview area'),
+                    child: _MapLabel(
+                      label: l.tr('Preview area', 'Zone de démonstration'),
+                    ),
                   ),
                   for (final point in points)
                     Positioned(
@@ -244,8 +267,13 @@ class _FacilityPin extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final color = facility.hasEmergencyCare ? cs.error : cs.primary;
-    final label = '${facility.name}, ${facility.type.label}, '
-        '${_distanceLabel(facility.distanceKm)} away${selected ? ', selected' : ''}';
+    final l = context.l10n;
+    final label = l.tr(
+      '${facility.name}, ${_facilityTypeLabel(context, facility.type)}, '
+          '${_distanceLabel(facility.distanceKm)} away${selected ? ', selected' : ''}',
+      '${facility.name}, ${_facilityTypeLabel(context, facility.type)}, à '
+          '${_distanceLabel(facility.distanceKm)}${selected ? ', sélectionné' : ''}',
+    );
     return Semantics(
       button: true,
       selected: selected,
@@ -314,6 +342,7 @@ class _SelectedFacilityCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final l = context.l10n;
     return SectionCard(
       padding: const EdgeInsets.all(15),
       child: Column(
@@ -345,7 +374,10 @@ class _SelectedFacilityCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      '${facility.type.label} · ${_distanceLabel(facility.distanceKm)} away',
+                      l.tr(
+                        '${_facilityTypeLabel(context, facility.type)} · ${_distanceLabel(facility.distanceKm)} away',
+                        '${_facilityTypeLabel(context, facility.type)} · à ${_distanceLabel(facility.distanceKm)}',
+                      ),
                       style: TextStyle(color: cs.onSurfaceVariant),
                     ),
                   ],
@@ -365,7 +397,12 @@ class _SelectedFacilityCard extends StatelessWidget {
               key: const Key('map-preview-open-details'),
               onPressed: onOpen,
               icon: const Icon(Icons.arrow_forward_outlined),
-              label: const Text('View facility details'),
+              label: Text(
+                l.tr(
+                  'View facility details',
+                  'Voir les détails de l’établissement',
+                ),
+              ),
             ),
           ),
         ],
@@ -536,4 +573,26 @@ IconData _facilityIcon(FacilityType type) {
 String _distanceLabel(double distanceKm) {
   if (distanceKm < 1) return '${(distanceKm * 1000).round()} m';
   return '${distanceKm.toStringAsFixed(distanceKm < 10 ? 1 : 0)} km';
+}
+
+String _facilityTypeLabel(BuildContext context, FacilityType type) {
+  final l = context.l10n;
+  return switch (type) {
+    FacilityType.hospital => l.tr('Hospital', 'Hôpital'),
+    FacilityType.clinic => l.tr('Clinic', 'Clinique'),
+    FacilityType.healthCenter => l.tr('Health centre', 'Centre de santé'),
+  };
+}
+
+String _mapResultLabel(L10n l, int count) {
+  if (count == 1) {
+    return l.tr(
+      '1 place from the current results',
+      '1 établissement parmi les résultats actuels',
+    );
+  }
+  return l.tr(
+    '$count places from the current results',
+    '$count établissements parmi les résultats actuels',
+  );
 }

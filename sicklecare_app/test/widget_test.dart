@@ -1065,6 +1065,51 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets(
+      'facility directory and map preview stay usable in French on a narrow phone',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(320, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final data = await const MockCareUiRepository().load();
+
+    await tester.pumpWidget(
+      previewApp(
+        FacilitiesScreen(facilities: data.facilities),
+        provider: CareUiProvider(autoLoad: false),
+        locale: const Locale('fr'),
+        textScaler: TextScaler.linear(1.3),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Trouver des soins'), findsOneWidget);
+    expect(find.text('Établissements proches'), findsOneWidget);
+    expect(find.text('Ouvert actuellement'), findsWidgets);
+
+    final openMap = find.byKey(const Key('open-facility-map-preview'));
+    await tester.scrollUntilVisible(
+      openMap,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(openMap);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Aperçu de la carte des établissements'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('3 établissements parmi les résultats actuels'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining('coordonnées de démonstration'),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('facility detail stays usable on a narrow screen',
       (tester) async {
     await tester.binding.setSurfaceSize(const Size(320, 800));
@@ -1092,7 +1137,7 @@ void main() {
 
     expect(find.text('SickleCare Preview Hospital'), findsWidgets);
     expect(
-      find.text('Available services', skipOffstage: false),
+      find.text('Services disponibles', skipOffstage: false),
       findsOneWidget,
     );
     expect(
