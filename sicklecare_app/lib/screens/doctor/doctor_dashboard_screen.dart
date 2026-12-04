@@ -607,8 +607,8 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
               onRefresh: () => care.load(force: true),
               onFacilitySelected: care.selectFacility,
               locationLabel: context.l10n.tr(
-                'Care network · preview area',
-                'Réseau de soins · zone de démonstration',
+                'Care network · nearby facilities',
+                'Réseau de soins · établissements proches',
               ),
               allowAppointmentRequests: false,
             );

@@ -113,8 +113,8 @@ class _WarriorHealthProfileScreenState
       SnackBar(
         content: Text(
           context.l10n.tr(
-            'Health profile updated in this UI preview.',
-            'Profil de santé mis à jour dans cet aperçu.',
+            'Health profile updated for this session.',
+            'Profil de santé mis à jour pour cette session.',
           ),
         ),
       ),
@@ -163,12 +163,12 @@ class _WarriorHealthProfileScreenState
                   StatusBanner(
                     tone: StatusBannerTone.info,
                     title: l.tr(
-                      'Health details preview',
-                      'Aperçu des informations de santé',
+                      'Your health information',
+                      'Tes informations de santé',
                     ),
                     message: l.tr(
-                      'Keep this card concise and verify care decisions with a clinician. These values stay in memory only.',
-                      'Garde cette fiche concise et vérifie les décisions de soins avec un clinicien. Ces données restent uniquement en mémoire.',
+                      'Keep this card concise and verify care decisions with a clinician. Updates are kept for this app session.',
+                      'Garde cette fiche concise et vérifie les décisions de soins avec un professionnel de santé. Les modifications sont conservées pour cette session.',
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -337,7 +337,7 @@ class _WarriorHealthProfileScreenState
                         _saving
                             ? l.tr('Saving…', 'Enregistrement…')
                             : l.tr(
-                                'Save preview changes',
+                                'Save changes',
                                 'Enregistrer les modifications',
                               ),
                       ),

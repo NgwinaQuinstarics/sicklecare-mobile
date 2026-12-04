@@ -49,7 +49,8 @@ class _HealthTimelineScreenState extends State<HealthTimelineScreen> {
               children: [
                 StatusBanner(
                   tone: StatusBannerTone.info,
-                  title: l.tr('Timeline preview', 'Aperçu de la chronologie'),
+                  title:
+                      l.tr('Your health timeline', 'Ta chronologie de santé'),
                   message: l.tr(
                     'This is a local visual history. The app will need an agreed health-data and consent model before connecting events to a clinical record.',
                     'Il s’agit d’un historique visuel local. Un modèle validé de données de santé et de consentement sera nécessaire avant de relier les événements à un dossier clinique.',
@@ -94,8 +95,8 @@ class _HealthTimelineScreenState extends State<HealthTimelineScreen> {
                     icon: Icons.timeline_outlined,
                     title: _emptyTimelineTitle(context, _filter),
                     subtitle: l.tr(
-                      'Log symptoms, hydration, medicines or a crisis preview to build the timeline.',
-                      'Note des symptômes, de l’hydratation, des médicaments ou une crise de démonstration pour construire la chronologie.',
+                      'Log symptoms, hydration, medicines or a crisis to build the timeline.',
+                      'Note des symptômes, de l’hydratation, des médicaments ou une crise pour construire la chronologie.',
                     ),
                   )
                 else
@@ -319,8 +320,8 @@ String _timelineEventTitle(BuildContext context, HealthTimelineEvent event) {
     'Pain crisis logged' => 'Crise douloureuse enregistrée',
     'Pain crisis recorded' => 'Crise douloureuse notée',
     'Pain crisis marked as ended' => 'Crise douloureuse marquée comme terminée',
-    'Appointment request saved in preview' =>
-      'Demande de rendez-vous enregistrée dans l’aperçu',
+    'Appointment request saved for this session' =>
+      'Demande de rendez-vous enregistrée pour cette session',
     'Symptom check-in' => 'Suivi des symptômes',
     _ => _localizedMedicationEventTitle(event.title),
   };
@@ -357,10 +358,12 @@ String _timelineEventDescription(
     'Example timeline item.' => 'Élément de chronologie de démonstration.',
     'Example entry for the health-history interface.' =>
       'Entrée de démonstration pour l’interface d’historique de santé.',
-    'Marked as ended in this local preview.' =>
-      'Marquée comme terminée dans cet aperçu local.',
-    _ when description.endsWith(' · Not sent to a care team.') =>
-      '${description.substring(0, description.length - ' · Not sent to a care team.'.length)} · Non envoyée à une équipe de soins.',
+    'Marked as ended for this session.' =>
+      'Marquée comme terminée pour cette session.',
+    _
+        when description
+            .endsWith(' · Saved for this session. Not sent to a care team.') =>
+      '${description.substring(0, description.length - ' · Saved for this session. Not sent to a care team.'.length)} · Enregistrée pour cette session. Non envoyée à une équipe de soins.',
     _ => description,
   };
 }

@@ -435,8 +435,8 @@ class _FacilitiesContent extends StatelessWidget {
                             icon: const Icon(Icons.map_outlined),
                             label: Text(
                               l.tr(
-                                'View map preview',
-                                'Afficher l’aperçu de la carte',
+                                'View map',
+                                'Afficher la carte',
                               ),
                             ),
                           ),
@@ -960,8 +960,8 @@ class _FacilitiesPreviewNote extends StatelessWidget {
           Expanded(
             child: Text(
               l.tr(
-                'Facility locations, distances, and availability are preview data until a verified directory and map provider are connected.',
-                'Les emplacements, distances et disponibilités sont des données de démonstration jusqu’à la connexion d’un annuaire et d’un fournisseur de carte vérifiés.',
+                'Confirm locations, distances, and availability directly with each facility. A verified directory and map provider will be connected separately.',
+                'Confirme les emplacements, distances et disponibilités directement auprès de chaque établissement. Un annuaire et un fournisseur de carte vérifiés seront connectés séparément.',
               ),
               style: TextStyle(color: cs.onSurfaceVariant, fontSize: 11.5),
             ),

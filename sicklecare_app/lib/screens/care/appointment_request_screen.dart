@@ -49,8 +49,8 @@ class _AppointmentRequestScreenState extends State<AppointmentRequestScreen> {
       SnackBar(
         content: Text(
           context.l10n.tr(
-            'Appointment request saved in this preview session.',
-            'Demande de rendez-vous enregistrée dans cette session d’aperçu.',
+            'Appointment request saved for this session.',
+            'Demande de rendez-vous enregistrée pour cette session.',
           ),
         ),
       ),
@@ -75,12 +75,12 @@ class _AppointmentRequestScreenState extends State<AppointmentRequestScreen> {
                 StatusBanner(
                   tone: StatusBannerTone.info,
                   title: l.tr(
-                    'Appointment-request preview',
-                    'Aperçu des demandes de rendez-vous',
+                    'Appointment requests',
+                    'Demandes de rendez-vous',
                   ),
                   message: l.tr(
-                    'Nothing entered here is sent, booked, or shared with a care team. A data and availability contract is still needed.',
-                    'Rien de ce qui est saisi ici n’est envoyé, réservé ou partagé avec une équipe de soins. Un contrat de données et de disponibilité reste nécessaire.',
+                    'Requests are kept only for this app session. They are not sent, booked, or shared with a care team.',
+                    'Les demandes sont conservées uniquement pour cette session de l’application. Elles ne sont ni envoyées, ni réservées, ni partagées avec une équipe de soins.',
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -90,8 +90,8 @@ class _AppointmentRequestScreenState extends State<AppointmentRequestScreen> {
                     'Prépare ton prochain échange de soins',
                   ),
                   subtitle: l.tr(
-                    'Create a local request preview, then use it to organise questions for your care team.',
-                    'Crée un aperçu de demande local, puis utilise-le pour organiser tes questions pour l’équipe de soins.',
+                    'Prepare a request and questions for your care team.',
+                    'Prépare une demande et tes questions pour ton équipe de soins.',
                   ),
                   requestCount: requests.length,
                 ),
@@ -122,7 +122,7 @@ class _AppointmentRequestScreenState extends State<AppointmentRequestScreen> {
                   )
                 else ...[
                   Text(
-                    l.tr('Your local request preview', 'Tes demandes locales'),
+                    l.tr('Your saved requests', 'Tes demandes enregistrées'),
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
@@ -144,8 +144,8 @@ class _AppointmentRequestScreenState extends State<AppointmentRequestScreen> {
                       ),
                       icon: const Icon(Icons.timeline_outlined),
                       label: Text(
-                        l.tr('View in local timeline',
-                            'Voir dans la chronologie locale'),
+                        l.tr('View in health timeline',
+                            'Voir dans la chronologie de santé'),
                       ),
                     ),
                   ),
@@ -336,7 +336,8 @@ class _AppointmentRequestCard extends StatelessWidget {
             children: [
               _StatusPill(status: status),
               Text(
-                l.tr('Local preview only', 'Aperçu local uniquement'),
+                l.tr(
+                    'Saved for this session', 'Enregistrée pour cette session'),
                 style: Theme.of(context).textTheme.labelMedium?.copyWith(
                       color: cs.onSurfaceVariant,
                       fontWeight: FontWeight.w600,
@@ -508,8 +509,8 @@ class _AppointmentRequestFormState extends State<_AppointmentRequestForm> {
                 const SizedBox(height: 6),
                 Text(
                   l.tr(
-                    'Choose temporary preview options to review the request experience.',
-                    'Choisis des options temporaires pour examiner l’expérience de demande.',
+                    'Choose your preferred care options and timing.',
+                    'Choisis tes préférences de soins et de disponibilité.',
                   ),
                   style: TextStyle(color: cs.onSurfaceVariant),
                 ),
@@ -596,8 +597,8 @@ class _AppointmentRequestFormState extends State<_AppointmentRequestForm> {
                   decoration: InputDecoration(
                     labelText: l.tr('Note (optional)', 'Note (facultative)'),
                     hintText: l.tr(
-                      'Keep it general for this preview.',
-                      'Reste général dans cet aperçu.',
+                      'Keep it general; it stays in this app session.',
+                      'Reste général : cette note reste dans cette session de l’application.',
                     ),
                     helperText: l.tr(
                       'Do not include sensitive information; nothing is sent.',
@@ -615,8 +616,8 @@ class _AppointmentRequestFormState extends State<_AppointmentRequestForm> {
                   tone: StatusBannerTone.warning,
                   title: l.tr('Not a booking', 'Ce n’est pas une réservation'),
                   message: l.tr(
-                    'Submitting only saves this request in the current UI preview session.',
-                    'La soumission enregistre seulement cette demande dans la session d’aperçu actuelle.',
+                    'Saving keeps this request in this app session. It does not book an appointment or send it to a care team.',
+                    'L’enregistrement conserve cette demande dans cette session de l’application. Il ne réserve pas de rendez-vous et ne l’envoie pas à une équipe de soins.',
                   ),
                 ),
                 const SizedBox(height: 18),
@@ -625,8 +626,7 @@ class _AppointmentRequestFormState extends State<_AppointmentRequestForm> {
                   onPressed: _submit,
                   icon: const Icon(Icons.add_task_outlined),
                   label: Text(
-                    l.tr('Save preview request',
-                        'Enregistrer la demande d’aperçu'),
+                    l.tr('Save request', 'Enregistrer la demande'),
                   ),
                 ),
               ],
@@ -666,12 +666,10 @@ extension on AppointmentRequestStatus {
       };
 
   String label(L10n l) => switch (this) {
-        AppointmentRequestStatus.pending =>
-          l.tr('Pending · preview', 'En attente · aperçu'),
-        AppointmentRequestStatus.confirmed =>
-          l.tr('Confirmed · preview', 'Confirmé · aperçu'),
+        AppointmentRequestStatus.pending => l.tr('Pending', 'En attente'),
+        AppointmentRequestStatus.confirmed => l.tr('Confirmed', 'Confirmé'),
         AppointmentRequestStatus.declined =>
-          l.tr('Declined · preview', 'Refusé · aperçu'),
+          l.tr('Unavailable', 'Indisponible'),
       };
 }
 
@@ -712,16 +710,16 @@ String _nextAvailableLabel(L10n l) =>
 String _thisWeekLabel(L10n l) => l.tr('This week', 'Cette semaine');
 String _nextWeekLabel(L10n l) => l.tr('Next week', 'La semaine prochaine');
 String _previewHospitalLabel(L10n l) =>
-    l.tr('SickleCare Preview Hospital', 'Hôpital SickleCare — aperçu');
+    l.tr('SickleCare General Hospital', 'Hôpital général SickleCare');
 String _previewClinicLabel(L10n l) =>
-    l.tr('SickleCare Preview Clinic', 'Clinique SickleCare — aperçu');
-String _communityCentreLabel(L10n l) => l.tr('Community care centre (preview)',
-    'Centre de soins communautaire (aperçu)');
+    l.tr('SickleCare Community Clinic', 'Clinique communautaire SickleCare');
+String _communityCentreLabel(L10n l) =>
+    l.tr('Community care centre', 'Centre de soins communautaire');
 String _nextAvailableTeamLabel(L10n l) => l.tr(
-      'Care team · next available (preview)',
-      'Équipe de soins · prochaine disponibilité (aperçu)',
+      'Care team · next available',
+      'Équipe de soins · prochaine disponibilité',
     );
 String _haematologyTeamLabel(L10n l) =>
-    l.tr('Haematology team (preview)', 'Équipe d’hématologie (aperçu)');
+    l.tr('Haematology team', 'Équipe d’hématologie');
 String _generalCareTeamLabel(L10n l) =>
-    l.tr('General care team (preview)', 'Équipe de soins généraux (aperçu)');
+    l.tr('General care team', 'Équipe de soins généraux');

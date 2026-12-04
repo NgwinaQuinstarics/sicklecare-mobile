@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../l10n/strings.dart';
 import '../../models/doctor_profile.dart';
 import '../../providers/care_ui_provider.dart';
 import '../../widgets/section_card.dart';
@@ -27,15 +28,19 @@ class DoctorVerificationStatusScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final l = context.l10n;
     final previewProfile = context.watch<CareUiProvider>().doctorProfile;
     final currentStatus = previewProfile?.verificationStatus ?? status;
     final currentCredentials = previewProfile?.credentials ?? credentials;
-    final copy = _VerificationCopy.forStatus(currentStatus);
+    final copy = _VerificationCopy.forStatus(currentStatus, l);
     final completed = currentStatus == DoctorVerificationStatus.approved;
     final needsAction = currentStatus == DoctorVerificationStatus.rejected;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Professional verification')),
+      appBar: AppBar(
+        title: Text(
+            l.tr('Professional verification', 'Vérification professionnelle')),
+      ),
       body: SafeArea(
         top: false,
         child: Center(
@@ -103,7 +108,7 @@ class DoctorVerificationStatusScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 24),
                 Text(
-                  'What happens next',
+                  l.tr('What happens next', 'Les prochaines étapes'),
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
@@ -111,17 +116,26 @@ class DoctorVerificationStatusScreen extends StatelessWidget {
                 const SizedBox(height: 10),
                 _VerificationStep(
                   number: 1,
-                  title: 'Professional details',
-                  detail:
-                      'Your specialty, facility and availability are captured.',
+                  title: l.tr(
+                      'Professional details', 'Informations professionnelles'),
+                  detail: l.tr(
+                    'Your specialty, facility and availability are captured.',
+                    'Votre spécialité, votre établissement et vos disponibilités sont renseignés.',
+                  ),
                   state: _StepState.complete,
                 ),
                 _VerificationStep(
                   number: 2,
-                  title: 'Credentials submitted',
+                  title: l.tr('Credentials submitted', 'Justificatifs soumis'),
                   detail: currentCredentials.isEmpty
-                      ? 'Add a licence or qualification for review.'
-                      : '${currentCredentials.length} document${currentCredentials.length == 1 ? '' : 's'} ready for review.',
+                      ? l.tr(
+                          'Add a licence or qualification for review.',
+                          'Ajoute une licence ou une qualification à examiner.',
+                        )
+                      : l.tr(
+                          '${currentCredentials.length} document${currentCredentials.length == 1 ? '' : 's'} ready for review.',
+                          '${currentCredentials.length} document${currentCredentials.length == 1 ? '' : 's'} prêt${currentCredentials.length == 1 ? '' : 's'} à examiner.',
+                        ),
                   state: currentCredentials.isEmpty
                       ? _StepState.current
                       : currentStatus == DoctorVerificationStatus.rejected
@@ -130,12 +144,21 @@ class DoctorVerificationStatusScreen extends StatelessWidget {
                 ),
                 _VerificationStep(
                   number: 3,
-                  title: 'Review outcome',
+                  title: l.tr('Review outcome', 'Résultat de la vérification'),
                   detail: completed
-                      ? 'Your professional profile can be shown as verified.'
+                      ? l.tr(
+                          'Your professional profile can be shown as verified.',
+                          'Votre profil professionnel peut être présenté comme vérifié.',
+                        )
                       : needsAction
-                          ? 'Update the requested information and submit again.'
-                          : 'A review team will confirm your professional details.',
+                          ? l.tr(
+                              'Update the requested information and submit again.',
+                              'Mets à jour les informations demandées et soumets-les de nouveau.',
+                            )
+                          : l.tr(
+                              'A review team will confirm your professional details.',
+                              'Une équipe de vérification confirmera vos informations professionnelles.',
+                            ),
                   state: completed
                       ? _StepState.complete
                       : needsAction
@@ -149,14 +172,17 @@ class DoctorVerificationStatusScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Preview-only workflow',
+                        l.tr('Verification status', 'Statut de vérification'),
                         style: Theme.of(context).textTheme.titleSmall?.copyWith(
                               fontWeight: FontWeight.w700,
                             ),
                       ),
                       const SizedBox(height: 5),
                       Text(
-                        'This status UI uses temporary in-memory data. No licence, credential, or verification outcome is sent to a server from this screen.',
+                        l.tr(
+                          'This screen keeps its status for this app session. No licence, credential, or verification outcome is sent to a server from here.',
+                          'Cet écran conserve son statut pour cette session de l’application. Aucune licence, aucun justificatif ni résultat de vérification n’est envoyé à un serveur depuis ici.',
+                        ),
                         style: TextStyle(
                           color: cs.onSurfaceVariant,
                           height: 1.4,
@@ -179,8 +205,10 @@ class DoctorVerificationStatusScreen extends StatelessWidget {
                     icon: Icon(needsAction
                         ? Icons.edit_document
                         : Icons.upload_file_outlined),
-                    label: Text(
-                        needsAction ? 'Update credentials' : 'Add credentials'),
+                    label: Text(needsAction
+                        ? l.tr('Update credentials',
+                            'Mettre à jour les justificatifs')
+                        : l.tr('Add credentials', 'Ajouter des justificatifs')),
                   ),
                 ],
               ],
@@ -290,34 +318,58 @@ class _VerificationCopy {
   final String bannerTitle;
   final String bannerMessage;
 
-  factory _VerificationCopy.forStatus(DoctorVerificationStatus status) {
+  factory _VerificationCopy.forStatus(
+    DoctorVerificationStatus status,
+    L10n l,
+  ) {
     return switch (status) {
-      DoctorVerificationStatus.approved => const _VerificationCopy(
+      DoctorVerificationStatus.approved => _VerificationCopy(
           icon: Icons.verified_rounded,
-          heroTitle: 'Your clinician profile is verified',
-          heroMessage:
-              'Your professional details are ready to appear with a verified status.',
-          bannerTitle: 'Verification complete',
-          bannerMessage:
-              'Keep professional credentials current when your requirements change.',
+          heroTitle: l.tr(
+            'Your professional profile is verified',
+            'Votre profil professionnel est vérifié',
+          ),
+          heroMessage: l.tr(
+            'Your professional details are ready to appear with a verified status.',
+            'Vos informations professionnelles peuvent être présentées avec un statut vérifié.',
+          ),
+          bannerTitle: l.tr('Verification complete', 'Vérification terminée'),
+          bannerMessage: l.tr(
+            'Keep professional credentials current when your requirements change.',
+            'Maintenez vos justificatifs professionnels à jour lorsque vos exigences évoluent.',
+          ),
         ),
-      DoctorVerificationStatus.pending => const _VerificationCopy(
+      DoctorVerificationStatus.pending => _VerificationCopy(
           icon: Icons.hourglass_top_rounded,
-          heroTitle: 'Your verification is in progress',
-          heroMessage:
-              'Complete your professional profile while credentials are queued for review.',
-          bannerTitle: 'Awaiting review',
-          bannerMessage:
-              'You can continue preparing your workspace. Review timing will be defined with the care team.',
+          heroTitle: l.tr(
+            'Your verification is in progress',
+            'Votre vérification est en cours',
+          ),
+          heroMessage: l.tr(
+            'Complete your professional profile while credentials are queued for review.',
+            'Complétez votre profil professionnel pendant que vos justificatifs attendent d’être examinés.',
+          ),
+          bannerTitle: l.tr('Awaiting review', 'En attente de vérification'),
+          bannerMessage: l.tr(
+            'You can continue preparing your workspace. Review timing will be defined with the care team.',
+            'Vous pouvez continuer à préparer votre espace de travail. Le délai de vérification sera défini avec l’équipe de soins.',
+          ),
         ),
-      DoctorVerificationStatus.rejected => const _VerificationCopy(
+      DoctorVerificationStatus.rejected => _VerificationCopy(
           icon: Icons.edit_document,
-          heroTitle: 'Your submission needs an update',
-          heroMessage:
-              'Review the requested information and provide an updated credential.',
-          bannerTitle: 'Action required',
-          bannerMessage:
-              'Nothing is changed automatically. Re-submit only after reviewing the requested details.',
+          heroTitle: l.tr(
+            'Your submission needs an update',
+            'Votre soumission doit être mise à jour',
+          ),
+          heroMessage: l.tr(
+            'Review the requested information and provide an updated credential.',
+            'Vérifiez les informations demandées et fournissez un justificatif à jour.',
+          ),
+          bannerTitle: l.tr('Action required', 'Action requise'),
+          bannerMessage: l.tr(
+            'Nothing is changed automatically. Re-submit only after reviewing the requested details.',
+            'Aucune modification n’est effectuée automatiquement. Soumettez de nouveau uniquement après avoir vérifié les informations demandées.',
+          ),
         ),
     };
   }

@@ -41,8 +41,8 @@ class MedicationHydrationScreen extends StatelessWidget {
                   const SizedBox(height: 6),
                   Text(
                     l.tr(
-                      'Choose how often this UI preview would remind you. This does not create a device notification.',
-                      'Choisis la fréquence des rappels dans cet aperçu. Cela ne crée pas de notification sur l’appareil.',
+                      'Choose how often you want to be reminded. This screen does not activate device notifications.',
+                      'Choisis la fréquence des rappels souhaitée. Cet écran n’active pas de notification sur l’appareil.',
                     ),
                     style: TextStyle(
                       color:
@@ -90,8 +90,8 @@ class MedicationHydrationScreen extends StatelessWidget {
         SnackBar(
           content: Text(
             context.l10n.tr(
-              'Hydration reminder set to ${_hydrationIntervalLabel(context, interval).toLowerCase()} in this preview.',
-              'Rappel d’hydratation réglé sur ${_hydrationIntervalLabel(context, interval).toLowerCase()} dans cet aperçu.',
+              'Hydration reminder schedule set to ${_hydrationIntervalLabel(context, interval).toLowerCase()} for this session.',
+              'Programmation du rappel d’hydratation réglée sur ${_hydrationIntervalLabel(context, interval).toLowerCase()} pour cette session.',
             ),
           ),
         ),
@@ -124,14 +124,14 @@ class MedicationHydrationScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    l.tr('Add medication preview', 'Ajouter un médicament'),
+                    l.tr('Add medication', 'Ajouter un médicament'),
                     style: Theme.of(sheetContext).textTheme.titleLarge,
                   ),
                   const SizedBox(height: 6),
                   Text(
                     l.tr(
-                      'This creates a temporary card only. Follow a clinician’s prescription and care plan.',
-                      'Cela crée uniquement une carte temporaire. Suis toujours l’ordonnance et le plan de soins de ton clinicien.',
+                      'Add a medicine to your care list. Follow a clinician’s prescription and care plan.',
+                      'Ajoute un médicament à ta liste de soins. Suis toujours l’ordonnance et le plan de soins de ton professionnel de santé.',
                     ),
                     style: TextStyle(
                       color:
@@ -211,8 +211,8 @@ class MedicationHydrationScreen extends StatelessWidget {
           SnackBar(
             content: Text(
               context.l10n.tr(
-                'Medication added to this UI preview.',
-                'Médicament ajouté à cet aperçu.',
+                'Medication added to your care list.',
+                'Médicament ajouté à ta liste de soins.',
               ),
             ),
           ),
@@ -250,10 +250,10 @@ class MedicationHydrationScreen extends StatelessWidget {
               children: [
                 StatusBanner(
                   tone: StatusBannerTone.info,
-                  title: l.tr('Reminder preview', 'Aperçu des rappels'),
+                  title: l.tr('Your daily routine', 'Ta routine quotidienne'),
                   message: l.tr(
-                    'Medication cards and completion actions are mock UI only. They do not replace prescriptions or send notifications from this new flow.',
-                    'Les cartes de médicaments et les actions de suivi sont uniquement une démonstration. Elles ne remplacent pas les ordonnances et n’envoient pas de notifications.',
+                    'Use this space to track prescribed medicines, dose actions and hydration. It does not prescribe medication or activate device notifications.',
+                    'Utilise cet espace pour suivre les médicaments prescrits, les prises et l’hydratation. Il ne prescrit pas de médicament et n’active pas de notification sur l’appareil.',
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -333,8 +333,8 @@ class MedicationHydrationScreen extends StatelessWidget {
                                     SnackBar(
                                       content: Text(
                                         l.tr(
-                                          '$amount ml added to the preview.',
-                                          '$amount ml ajoutés à l’aperçu.',
+                                          '$amount ml added to today’s hydration.',
+                                          '$amount ml ajoutés à l’hydratation du jour.',
                                         ),
                                       ),
                                     ),
@@ -356,12 +356,12 @@ class MedicationHydrationScreen extends StatelessWidget {
                         subtitle: Text(
                           care.hydrationReminderEnabled
                               ? l.tr(
-                                  '${_hydrationIntervalLabel(context, care.hydrationReminderIntervalHours)} in this UI preview',
-                                  '${_hydrationIntervalLabel(context, care.hydrationReminderIntervalHours)} dans cet aperçu',
+                                  '${_hydrationIntervalLabel(context, care.hydrationReminderIntervalHours)} for this session',
+                                  '${_hydrationIntervalLabel(context, care.hydrationReminderIntervalHours)} pour cette session',
                                 )
                               : l.tr(
-                                  'Paused for this UI preview session',
-                                  'Mis en pause pour cette session d’aperçu',
+                                  'Reminders paused',
+                                  'Rappels en pause',
                                 ),
                         ),
                         value: care.hydrationReminderEnabled,
@@ -406,12 +406,12 @@ class MedicationHydrationScreen extends StatelessWidget {
                   EmptyState(
                     icon: Icons.medication_outlined,
                     title: l.tr(
-                      'No medications in this preview',
-                      'Aucun médicament dans cet aperçu',
+                      'No medicines yet',
+                      'Aucun médicament pour le moment',
                     ),
                     subtitle: l.tr(
-                      'Add a temporary medication card to review this interaction.',
-                      'Ajoute une carte de médicament temporaire pour consulter cette interaction.',
+                      'Add medicines you already use to organise your care.',
+                      'Ajoute les médicaments que tu utilises déjà pour organiser tes soins.',
                     ),
                   )
                 else
@@ -424,8 +424,8 @@ class MedicationHydrationScreen extends StatelessWidget {
                   StatusBanner(
                     tone: StatusBannerTone.error,
                     title: l.tr(
-                      'Could not update preview',
-                      'Impossible de mettre à jour l’aperçu',
+                      'Could not update medicines',
+                      'Impossible de mettre à jour les médicaments',
                     ),
                     message: care.errorMessage,
                   ),
@@ -460,8 +460,8 @@ String _doseStatusRecordedMessage(
 ) {
   final label = _doseStatusLabel(context, status);
   return context.l10n.tr(
-    '$label recorded in this preview.',
-    'Statut « $label » enregistré dans cet aperçu.',
+    '$label recorded.',
+    'Statut « $label » enregistré.',
   );
 }
 
@@ -512,8 +512,8 @@ class _MedicationCard extends StatelessWidget {
               ),
               IconButton(
                 tooltip: l.tr(
-                  'Remove medication preview',
-                  'Retirer ce médicament de l’aperçu',
+                  'Remove medication',
+                  'Retirer ce médicament',
                 ),
                 onPressed: () => care.removeMedication(medication.id),
                 icon: const Icon(Icons.close_outlined),
@@ -530,7 +530,7 @@ class _MedicationCard extends StatelessWidget {
           const SizedBox(height: 10),
           SwitchListTile.adaptive(
             contentPadding: EdgeInsets.zero,
-            title: Text(l.tr('Reminder preview', 'Aperçu des rappels')),
+            title: Text(l.tr('Medication reminder', 'Rappel de médicament')),
             subtitle: Text(
               medication.reminderEnabled
                   ? l.tr(

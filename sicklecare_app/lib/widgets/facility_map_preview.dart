@@ -77,8 +77,8 @@ class _FacilityMapPreviewSheetState extends State<FacilityMapPreviewSheet> {
                       children: [
                         Text(
                           l.tr(
-                            'Facility map preview',
-                            'Aperçu de la carte des établissements',
+                            'Facility map',
+                            'Carte des établissements',
                           ),
                           style: Theme.of(context).textTheme.titleLarge,
                         ),
@@ -92,8 +92,8 @@ class _FacilityMapPreviewSheetState extends State<FacilityMapPreviewSheet> {
                   ),
                   IconButton(
                     tooltip: l.tr(
-                      'Close map preview',
-                      'Fermer l’aperçu de la carte',
+                      'Close map',
+                      'Fermer la carte',
                     ),
                     onPressed: () => Navigator.of(context).pop(),
                     icon: const Icon(Icons.close),
@@ -112,8 +112,8 @@ class _FacilityMapPreviewSheetState extends State<FacilityMapPreviewSheet> {
                       'Les repères de la carte sont indisponibles',
                     ),
                     subtitle: l.tr(
-                      'These preview listings do not contain usable map coordinates yet.',
-                      'Ces établissements de démonstration ne possèdent pas encore de coordonnées utilisables.',
+                      'These listings do not contain usable map coordinates yet.',
+                      'Ces établissements ne possèdent pas encore de coordonnées utilisables.',
                     ),
                   ),
                 )
@@ -163,8 +163,8 @@ class _PreviewDisclosure extends StatelessWidget {
           Expanded(
             child: Text(
               l.tr(
-                'This is an abstract preview for $locationLabel. It uses fixture coordinates only and does not show your live location or provide navigation.',
-                'Cet aperçu abstrait concerne $locationLabel. Il utilise uniquement des coordonnées de démonstration et n’affiche ni votre position en direct ni un itinéraire.',
+                'This abstract map shows listed facilities for $locationLabel. It does not show your live location or provide navigation.',
+                'Cette carte abstraite présente les établissements listés pour $locationLabel. Elle n’affiche ni votre position en direct ni un itinéraire.',
               ),
               style: TextStyle(color: cs.onPrimaryContainer, height: 1.3),
             ),
@@ -225,7 +225,7 @@ class _FacilityMapCanvas extends StatelessWidget {
                     left: 12,
                     top: 12,
                     child: _MapLabel(
-                      label: l.tr('Preview area', 'Zone de démonstration'),
+                      label: l.tr('Listed area', 'Zone des établissements'),
                     ),
                   ),
                   for (final point in points)

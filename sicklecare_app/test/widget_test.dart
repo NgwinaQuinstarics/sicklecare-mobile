@@ -449,8 +449,8 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.text('Find care'), findsOneWidget);
-    expect(find.text('SickleCare Preview Hospital'), findsOneWidget);
-    await tester.tap(find.text('SickleCare Preview Hospital').first);
+    expect(find.text('SickleCare General Hospital'), findsOneWidget);
+    await tester.tap(find.text('SickleCare General Hospital').first);
     await tester.pumpAndSettle();
 
     expect(find.byType(FacilityDetailScreen), findsOneWidget);
@@ -611,7 +611,7 @@ void main() {
 
     repository.requests[1].complete(await const MockCareUiRepository().load());
     await tester.pumpAndSettle();
-    expect(find.text('SickleCare Preview Hospital'), findsOneWidget);
+    expect(find.text('SickleCare General Hospital'), findsOneWidget);
   });
 
   testWidgets('care hub exposes the new warrior health tools', (tester) async {
@@ -687,7 +687,7 @@ void main() {
     await tester.pumpWidget(previewApp(const EducationLibraryScreen()));
     await tester.pumpAndSettle();
 
-    expect(find.text('Learning-library preview'), findsOneWidget);
+    expect(find.text('Learning library'), findsOneWidget);
     expect(find.text('Prepare for a visit'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('learning-category-visit')));
@@ -713,7 +713,7 @@ void main() {
     await tester.tap(markRead);
     await tester.pumpAndSettle();
     expect(
-      find.text('Marked as reviewed for this preview session.'),
+      find.text('Marked as reviewed.'),
       findsOneWidget,
     );
     await tester.scrollUntilVisible(
@@ -755,7 +755,7 @@ void main() {
     await tester.ensureVisible(facility);
     await tester.tap(facility);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('SickleCare Preview Hospital').last);
+    await tester.tap(find.text('SickleCare General Hospital').last);
     await tester.pumpAndSettle();
 
     final team = find.byKey(const Key('appointment-team-select'));
@@ -763,7 +763,7 @@ void main() {
     await tester.tap(team);
     await tester.pumpAndSettle();
     await tester.tap(
-      find.text('Care team · next available (preview)').last,
+      find.text('Care team · next available').last,
     );
     await tester.pumpAndSettle();
 
@@ -778,10 +778,10 @@ void main() {
     await tester.tap(submit);
     await tester.pumpAndSettle();
 
-    expect(find.text('Pending · preview'), findsOneWidget);
+    expect(find.text('Pending'), findsOneWidget);
     expect(find.text('Discuss next care visit'), findsOneWidget);
     expect(
-      find.text('Appointment request saved in this preview session.'),
+      find.text('Appointment request saved for this session.'),
       findsOneWidget,
     );
     expect(
@@ -993,7 +993,7 @@ void main() {
       ),
       isTrue,
     );
-    expect(find.text('Skipped recorded in this preview.'), findsOneWidget);
+    expect(find.text('Skipped recorded.'), findsOneWidget);
 
     final historyButton = find.byKey(
       Key('medication-history-${provider.activeMedications.first.id}'),
@@ -1025,12 +1025,12 @@ void main() {
     await tester.pumpAndSettle();
 
     final reminderSwitch = find.byKey(const Key('hydration-reminder-switch'));
-    expect(find.text('Every 2 hours in this UI preview'), findsOneWidget);
+    expect(find.text('Every 2 hours for this session'), findsOneWidget);
     await tester.tap(reminderSwitch);
     await tester.pumpAndSettle();
 
     expect(provider.hydrationReminderEnabled, isFalse);
-    expect(find.text('Paused for this UI preview session'), findsOneWidget);
+    expect(find.text('Reminders paused'), findsOneWidget);
 
     await tester.tap(reminderSwitch);
     await tester.pumpAndSettle();
@@ -1044,7 +1044,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(provider.hydrationReminderIntervalHours, 3);
-    expect(find.text('Every 3 hours in this UI preview'), findsOneWidget);
+    expect(find.text('Every 3 hours for this session'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -1077,13 +1077,13 @@ void main() {
     );
     await tester.ensureVisible(reminderSwitch);
     await tester.pumpAndSettle();
-    expect(find.text('Toutes les 2 heures dans cet aperçu'), findsOneWidget);
-    await tester.tap(reminderSwitch);
-    await tester.pumpAndSettle();
     expect(
-      find.text('Mis en pause pour cette session d’aperçu'),
+      find.text('Toutes les 2 heures pour cette session'),
       findsOneWidget,
     );
+    await tester.tap(reminderSwitch);
+    await tester.pumpAndSettle();
+    expect(find.text('Rappels en pause'), findsOneWidget);
 
     await tester.tap(reminderSwitch);
     await tester.pumpAndSettle();
@@ -1100,7 +1100,10 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(threeHours);
     await tester.pumpAndSettle();
-    expect(find.text('Toutes les 3 heures dans cet aperçu'), findsOneWidget);
+    expect(
+      find.text('Toutes les 3 heures pour cette session'),
+      findsOneWidget,
+    );
 
     final skippedButton = find.byKey(
       Key('medication-dose-${provider.activeMedications.first.id}-skipped'),
@@ -1218,11 +1221,11 @@ void main() {
     );
 
     expect(
-      find.text('SickleCare Preview Hospital', skipOffstage: false),
+      find.text('SickleCare General Hospital', skipOffstage: false),
       findsOneWidget,
     );
     expect(
-      find.text('SickleCare Preview Clinic', skipOffstage: false),
+      find.text('SickleCare Community Clinic', skipOffstage: false),
       findsOneWidget,
     );
   });
@@ -1256,7 +1259,7 @@ void main() {
     await tester.tap(openMap);
     await tester.pumpAndSettle();
 
-    expect(find.text('Facility map preview'), findsOneWidget);
+    expect(find.text('Facility map'), findsOneWidget);
     expect(find.text('3 places from the current results'), findsOneWidget);
     final clinicPin =
         find.byKey(const Key('facility-map-pin-mock-facility-bonaberi-clinic'));
@@ -1265,11 +1268,11 @@ void main() {
     await tester.pumpAndSettle();
     final openDetails = find.byKey(const Key('map-preview-open-details'));
     await tester.ensureVisible(openDetails);
-    expect(find.text('SickleCare Preview Clinic'), findsWidgets);
+    expect(find.text('SickleCare Community Clinic'), findsWidgets);
     await tester.tap(openDetails);
     await tester.pumpAndSettle();
     expect(find.byType(FacilityDetailScreen), findsOneWidget);
-    expect(find.text('SickleCare Preview Clinic'), findsWidgets);
+    expect(find.text('SickleCare Community Clinic'), findsWidgets);
 
     await tester.pageBack();
     await tester.pumpAndSettle();
@@ -1334,7 +1337,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.text('Aperçu de la carte des établissements'),
+      find.text('Carte des établissements'),
       findsOneWidget,
     );
     expect(
@@ -1342,7 +1345,7 @@ void main() {
       findsOneWidget,
     );
     expect(
-      find.textContaining('coordonnées de démonstration'),
+      find.textContaining('carte abstraite'),
       findsOneWidget,
     );
     expect(tester.takeException(), isNull);
@@ -1373,7 +1376,7 @@ void main() {
       ),
     );
 
-    expect(find.text('SickleCare Preview Hospital'), findsWidgets);
+    expect(find.text('SickleCare General Hospital'), findsWidgets);
     expect(
       find.text('Services disponibles', skipOffstage: false),
       findsOneWidget,
@@ -1657,8 +1660,8 @@ void main() {
 
     expect(find.text('Find care'), findsOneWidget);
     expect(find.text('Emergency care'), findsWidgets);
-    expect(find.text('SickleCare Preview Hospital'), findsOneWidget);
-    expect(find.text('SickleCare Preview Clinic'), findsNothing);
+    expect(find.text('SickleCare General Hospital'), findsOneWidget);
+    expect(find.text('SickleCare Community Clinic'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -1704,8 +1707,8 @@ void main() {
 
     repository.requests.last.complete(fixture);
     await tester.pumpAndSettle();
-    expect(find.text('SickleCare Preview Hospital'), findsOneWidget);
-    expect(find.text('SickleCare Preview Clinic'), findsNothing);
+    expect(find.text('SickleCare General Hospital'), findsOneWidget);
+    expect(find.text('SickleCare Community Clinic'), findsNothing);
   });
 
   testWidgets('emergency hotline remains available when preview data fails',
@@ -1724,7 +1727,7 @@ void main() {
     await load;
     await tester.pumpAndSettle();
 
-    expect(find.text('Emergency preview unavailable'), findsOneWidget);
+    expect(find.text('Emergency information unavailable'), findsOneWidget);
     expect(find.text('Call emergency services (112)'), findsOneWidget);
   });
 
@@ -1792,11 +1795,12 @@ void main() {
     await tester.pumpAndSettle();
 
     final logSymptoms = find.widgetWithText(OutlinedButton, 'Log symptoms');
-    await tester.fling(
+    await tester.dragUntilVisible(
+      logSymptoms,
       find.byKey(const Key('crisis-tracker-list')),
-      const Offset(0, -900),
-      1000,
+      const Offset(0, -300),
     );
+    await tester.ensureVisible(logSymptoms);
     await tester.pumpAndSettle();
     await tester.tap(logSymptoms);
     await tester.pumpAndSettle();
@@ -1821,7 +1825,7 @@ void main() {
     expect(event.type, HealthTimelineEventType.symptom);
     expect(event.severity, 4);
     expect(event.description, contains('fatigue · joint pain'));
-    expect(find.text('Symptoms logged in this UI preview.'), findsOneWidget);
+    expect(find.text('Symptoms saved for this session.'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -1879,7 +1883,8 @@ void main() {
       (item) => item.id.startsWith('symptom-'),
     );
     expect(event.title, 'Suivi des symptômes');
-    expect(find.text('Symptômes enregistrés dans cet aperçu.'), findsOneWidget);
+    expect(
+        find.text('Symptômes enregistrés pour cette session.'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -1979,7 +1984,8 @@ void main() {
     expect(provider.visibleFacilities.length, 3);
     provider.setFacilityTypeFilter(FacilityType.clinic);
     expect(provider.visibleFacilities, hasLength(1));
-    expect(provider.visibleFacilities.single.name, 'SickleCare Preview Clinic');
+    expect(
+        provider.visibleFacilities.single.name, 'SickleCare Community Clinic');
 
     final before = provider.hydrationTodayMl;
     expect(provider.logHydration(250), isTrue);

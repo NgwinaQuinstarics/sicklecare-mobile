@@ -101,8 +101,8 @@ class _EducationLibraryScreenState extends State<EducationLibraryScreen> {
                       'Validation éditoriale requise',
                     ),
                     message: sheetL.tr(
-                      'This is a UI preview, not medical advice. Discuss personal care questions with a qualified clinician.',
-                      'Ceci est un aperçu d’interface, pas un avis médical. Discute de tes questions personnelles avec un professionnel qualifié.',
+                      'This topic helps you prepare questions; it is not personal medical advice. Discuss personal care questions with a qualified clinician.',
+                      'Ce thème t’aide à préparer tes questions ; il ne remplace pas un avis médical personnalisé. Discute de tes questions personnelles avec un professionnel qualifié.',
                     ),
                   ),
                   const SizedBox(height: 18),
@@ -115,8 +115,8 @@ class _EducationLibraryScreenState extends State<EducationLibraryScreen> {
                         SnackBar(
                           content: Text(
                             l.tr(
-                              'Marked as reviewed for this preview session.',
-                              'Marqué comme consulté pour cette session d’aperçu.',
+                              'Marked as reviewed.',
+                              'Marqué comme consulté.',
                             ),
                           ),
                         ),
@@ -156,11 +156,11 @@ class _EducationLibraryScreenState extends State<EducationLibraryScreen> {
               children: [
                 StatusBanner(
                   tone: StatusBannerTone.info,
-                  title: l.tr(
-                      'Learning-library preview', 'Aperçu de la bibliothèque'),
+                  title:
+                      l.tr('Learning library', 'Bibliothèque d’apprentissage'),
                   message: l.tr(
-                    'This layout uses temporary, non-clinical content. Sources and articles must be reviewed before publication.',
-                    'Cette interface utilise du contenu temporaire et non clinique. Les sources et articles doivent être validés avant publication.',
+                    'Topics and sources need editorial and clinical review before publication.',
+                    'Les thèmes et les sources doivent être validés sur le plan éditorial et clinique avant publication.',
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -230,8 +230,8 @@ class _EducationLibraryScreenState extends State<EducationLibraryScreen> {
                 _ReviewStatusCard(
                   title: l.tr('Sources & review', 'Sources & validation'),
                   subtitle: l.tr(
-                    'No clinical sources are published in this preview.',
-                    'Aucune source clinique n’est publiée dans cet aperçu.',
+                    'No clinical sources have been published yet.',
+                    'Aucune source clinique n’a encore été publiée.',
                   ),
                   icon: Icons.fact_check_outlined,
                 ),
@@ -601,8 +601,8 @@ List<String> _medicineQuestionsPrompts(L10n l) => [
           'Note le nom du médicament dont tu veux parler.'),
       l.tr('Bring questions about the instructions you were given.',
           'Apporte tes questions sur les consignes reçues.'),
-      l.tr('Do not change a prescription from this preview.',
-          'Ne modifie pas une ordonnance depuis cet aperçu.'),
+      l.tr('Do not change a prescription using this app.',
+          'Ne modifie pas une ordonnance à partir de cette application.'),
     ];
 
 String _supportCircleTitle(L10n l) =>

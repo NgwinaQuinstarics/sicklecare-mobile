@@ -35,7 +35,7 @@ class CareHubScreen extends StatelessWidget {
             child: StatusBanner(
               tone: StatusBannerTone.error,
               title: l.tr(
-                  'Care preview unavailable', 'Aperçu des soins indisponible'),
+                  'Care tools unavailable', 'Outils de soins indisponibles'),
               message: care.errorMessage,
               action: TextButton.icon(
                 onPressed: care.retry,
@@ -69,10 +69,10 @@ class CareHubScreen extends StatelessWidget {
               children: [
                 StatusBanner(
                   tone: StatusBannerTone.info,
-                  title: l.tr('Care-plan preview', 'Aperçu du plan de soins'),
+                  title: l.tr('Your care space', 'Ton espace de soins'),
                   message: l.tr(
-                    'The information on these screens is temporary mock data for UI review. It is not clinical advice or a saved health record.',
-                    'Les informations de ces écrans sont des données temporaires de démonstration pour évaluer l’interface. Elles ne constituent ni un avis clinique ni un dossier de santé enregistré.',
+                    'Use these tools to organise your health information before care conversations. They do not replace professional medical advice or a clinical health record.',
+                    'Utilise ces outils pour organiser tes informations de santé avant d’échanger avec l’équipe de soins. Ils ne remplacent ni un avis médical professionnel ni un dossier clinique.',
                   ),
                 ),
                 const SizedBox(height: 16),
@@ -123,8 +123,8 @@ class CareHubScreen extends StatelessWidget {
                   title: l.tr(
                       'Medicines & hydration', 'Médicaments et hydratation'),
                   subtitle: l.tr(
-                    'Reminder preview, doses and hydration progress',
-                    'Aperçu des rappels, doses et progression d’hydratation',
+                    'Medicines, doses and hydration progress',
+                    'Médicaments, doses et progression d’hydratation',
                   ),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute(
@@ -136,8 +136,8 @@ class CareHubScreen extends StatelessWidget {
                   icon: Icons.timeline_outlined,
                   title: l.tr('Health timeline', 'Chronologie de santé'),
                   subtitle: l.tr(
-                    'Review your mock care events in one place',
-                    'Consulte tes événements de soins de démonstration au même endroit',
+                    'Review your care events in one place',
+                    'Consulte tes événements de soins au même endroit',
                   ),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute(
@@ -148,8 +148,8 @@ class CareHubScreen extends StatelessWidget {
                   icon: Icons.calendar_month_outlined,
                   title: l.tr('Appointments', 'Rendez-vous'),
                   subtitle: l.tr(
-                    'Create a local request preview for your care team',
-                    'Crée un aperçu de demande locale pour ton équipe de soins',
+                    'Prepare a request for your care team',
+                    'Prépare une demande pour ton équipe de soins',
                   ),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute(
@@ -198,8 +198,8 @@ class CareHubScreen extends StatelessWidget {
                   title: l.tr('Find a healthcare facility',
                       'Trouver un établissement de santé'),
                   subtitle: l.tr(
-                    'Search, filter and inspect nearby-care previews',
-                    'Recherche, filtre et consulte les aperçus de soins proches',
+                    'Search, filter and inspect nearby care facilities',
+                    'Recherche, filtre et consulte les établissements de santé proches',
                   ),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute(
@@ -208,8 +208,8 @@ class CareHubScreen extends StatelessWidget {
                         onRefresh: () => care.load(force: true),
                         onFacilitySelected: care.selectFacility,
                         locationLabel: l.tr(
-                          'Douala · preview area',
-                          'Douala · zone de démonstration',
+                          'Douala · nearby facilities',
+                          'Douala · établissements proches',
                         ),
                       ),
                     ),
@@ -302,8 +302,8 @@ class _CareHero extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   context.l10n.tr(
-                    '$crisisCount recent crisis ${crisisCount == 1 ? 'entry' : 'entries'} in this preview',
-                    '$crisisCount entrée${crisisCount == 1 ? '' : 's'} de crise récente${crisisCount == 1 ? '' : 's'} dans cet aperçu',
+                    '$crisisCount recent crisis ${crisisCount == 1 ? 'entry' : 'entries'}',
+                    '$crisisCount entrée${crisisCount == 1 ? '' : 's'} de crise récente${crisisCount == 1 ? '' : 's'}',
                   ),
                   style: TextStyle(
                     color: Colors.white.withValues(alpha: 0.82),

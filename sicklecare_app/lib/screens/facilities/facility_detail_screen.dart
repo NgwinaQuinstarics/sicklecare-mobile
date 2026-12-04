@@ -234,8 +234,8 @@ class _FacilityDetailContent extends StatelessWidget {
                       const SizedBox(height: 18),
                       Text(
                         context.l10n.tr(
-                          'Facility information is currently provided as a preview. Please confirm availability directly with the facility.',
-                          'Les informations sur cet établissement sont fournies à titre d’aperçu. Confirme directement la disponibilité auprès de l’établissement.',
+                          'Confirm availability directly with the facility before you travel or seek care.',
+                          'Confirme directement la disponibilité auprès de l’établissement avant de te déplacer ou de demander des soins.',
                         ),
                         textAlign: TextAlign.center,
                         style:

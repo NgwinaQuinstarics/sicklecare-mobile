@@ -27,8 +27,8 @@ class CrisisTrackingScreen extends StatelessWidget {
         SnackBar(
           content: Text(
             context.l10n.tr(
-              'Pain crisis logged in this UI preview.',
-              'Crise douloureuse enregistrée dans cet aperçu.',
+              'Pain crisis saved for this session.',
+              'Crise douloureuse enregistrée pour cette session.',
             ),
           ),
         ),
@@ -49,8 +49,8 @@ class CrisisTrackingScreen extends StatelessWidget {
         SnackBar(
           content: Text(
             context.l10n.tr(
-              'Symptoms logged in this UI preview.',
-              'Symptômes enregistrés dans cet aperçu.',
+              'Symptoms saved for this session.',
+              'Symptômes enregistrés pour cette session.',
             ),
           ),
         ),
@@ -104,11 +104,10 @@ class CrisisTrackingScreen extends StatelessWidget {
                 const SizedBox(height: 16),
                 StatusBanner(
                   tone: StatusBannerTone.info,
-                  title:
-                      l.tr('Private UI preview', 'Aperçu privé de l’interface'),
+                  title: l.tr('Private journal', 'Journal privé'),
                   message: l.tr(
-                    'Crisis logs in this screen are temporary mock entries and are not shared with a clinician.',
-                    'Les entrées de crise de cet écran sont des données temporaires de démonstration et ne sont pas partagées avec un clinicien.',
+                    'Crisis entries stay in this app session and are not shared with a clinician.',
+                    'Les entrées de crise restent dans cette session de l’application et ne sont pas partagées avec un professionnel de santé.',
                   ),
                 ),
                 const SizedBox(height: 14),
@@ -196,8 +195,8 @@ class CrisisTrackingScreen extends StatelessWidget {
                       'Aucune entrée de crise pour le moment',
                     ),
                     subtitle: l.tr(
-                      'Log a preview entry to see how the care journal will look.',
-                      'Note une entrée de démonstration pour voir l’apparence du journal de soins.',
+                      'Log a crisis to add it to your care journal.',
+                      'Note une crise pour l’ajouter à ton journal de soins.',
                     ),
                   )
                 else
@@ -585,8 +584,8 @@ class _CrisisFormSheetState extends State<_CrisisFormSheet> {
                 ),
                 subtitle: Text(
                   l.tr(
-                    'This adds a safety flag to the local preview entry.',
-                    'Cela ajoute un indicateur de sécurité à cette entrée locale.',
+                    'This adds a safety flag to this entry.',
+                    'Cela ajoute un indicateur de sécurité à cette entrée.',
                   ),
                 ),
                 value: _needsAttention,
@@ -596,8 +595,7 @@ class _CrisisFormSheetState extends State<_CrisisFormSheet> {
               FilledButton.icon(
                 onPressed: _submit,
                 icon: const Icon(Icons.save_outlined),
-                label:
-                    Text(l.tr('Save crisis preview', 'Enregistrer la crise')),
+                label: Text(l.tr('Save crisis', 'Enregistrer la crise')),
               ),
             ],
           ),

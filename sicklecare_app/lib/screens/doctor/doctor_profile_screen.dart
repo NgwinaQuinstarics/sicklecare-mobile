@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../l10n/strings.dart';
 import '../../models/doctor_profile.dart';
 import '../../providers/care_ui_provider.dart';
 import '../../widgets/section_card.dart';
@@ -61,7 +62,7 @@ class _DoctorProfessionalProfileScreenState
     _bio = TextEditingController(
       text: profile?.bio.isNotEmpty == true
           ? profile!.bio
-          : 'Clinical care profile preview. Add a short professional introduction for people seeking support.',
+          : 'Professional care profile. Add a short introduction for people seeking support.',
     );
     _availability = TextEditingController(
       text: profile?.availabilitySummary ?? 'Mon–Fri · 08:00–16:00',
@@ -114,8 +115,14 @@ class _DoctorProfessionalProfileScreenState
           );
     }
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-          content: Text('Professional profile updated in this preview.')),
+      SnackBar(
+        content: Text(
+          context.l10n.tr(
+            'Professional profile updated for this session.',
+            'Profil professionnel mis à jour pour cette session.',
+          ),
+        ),
+      ),
     );
   }
 
@@ -128,9 +135,10 @@ class _DoctorProfessionalProfileScreenState
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final l = context.l10n;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Professional profile'),
+        title: Text(l.tr('Professional profile', 'Profil professionnel')),
         actions: [
           TextButton(
             onPressed: _saving
@@ -142,7 +150,9 @@ class _DoctorProfessionalProfileScreenState
                       setState(() => _editing = true);
                     }
                   },
-            child: Text(_editing ? 'Save' : 'Edit'),
+            child: Text(_editing
+                ? l.tr('Save', 'Enregistrer')
+                : l.tr('Edit', 'Modifier')),
           ),
           const SizedBox(width: 6),
         ],
@@ -200,36 +210,51 @@ class _DoctorProfessionalProfileScreenState
                   const SizedBox(height: 16),
                   StatusBanner(
                     tone: StatusBannerTone.info,
-                    title: 'Preview profile',
-                    message:
-                        'Edits are visible in this local preview session while the professional-profile data contract is being finalised.',
+                    title: l.tr(
+                      'Your professional profile',
+                      'Ton profil professionnel',
+                    ),
+                    message: l.tr(
+                      'Edits are kept for this app session. They are not shared or published until the professional-profile data contract is connected.',
+                      'Les modifications sont conservées pour cette session de l’application. Elles ne sont ni partagées ni publiées avant la connexion du contrat de données du profil professionnel.',
+                    ),
                   ),
                   const SizedBox(height: 20),
                   _ProfileSection(
-                    title: 'Professional details',
+                    title: l.tr('Professional details',
+                        'Informations professionnelles'),
                     child: Column(
                       children: [
                         _ProfileField(
                           controller: _name,
-                          label: 'Display name',
+                          label: l.tr('Display name', 'Nom affiché'),
                           icon: Icons.person_outline,
                           editing: _editing,
                           textCapitalization: TextCapitalization.words,
-                          validator: _required('a display name'),
+                          validator: _required(l.tr(
+                            'Enter a display name.',
+                            'Saisis un nom affiché.',
+                          )),
                           onChanged: (_) => setState(() {}),
                         ),
                         _ProfileField(
                           controller: _specialty,
-                          label: 'Specialty',
+                          label: l.tr('Specialty', 'Spécialité'),
                           icon: Icons.medical_services_outlined,
                           editing: _editing,
                           textCapitalization: TextCapitalization.words,
-                          validator: _required('a specialty'),
+                          validator: _required(l.tr(
+                            'Enter a specialty.',
+                            'Saisis une spécialité.',
+                          )),
                           onChanged: (_) => setState(() {}),
                         ),
                         _ProfileField(
                           controller: _qualifications,
-                          label: 'Qualifications (comma-separated)',
+                          label: l.tr(
+                            'Qualifications (comma-separated)',
+                            'Qualifications (séparées par des virgules)',
+                          ),
                           icon: Icons.school_outlined,
                           editing: _editing,
                           maxLines: 2,
@@ -237,15 +262,19 @@ class _DoctorProfessionalProfileScreenState
                         ),
                         _ProfileField(
                           controller: _facility,
-                          label: 'Facility',
+                          label: l.tr('Facility', 'Établissement'),
                           icon: Icons.local_hospital_outlined,
                           editing: _editing,
                           textCapitalization: TextCapitalization.words,
-                          validator: _required('a facility'),
+                          validator: _required(l.tr(
+                            'Enter a facility.',
+                            'Saisis un établissement.',
+                          )),
                         ),
                         _ProfileField(
                           controller: _bio,
-                          label: 'About your practice',
+                          label: l.tr('About your practice',
+                              'À propos de votre pratique'),
                           icon: Icons.subject_outlined,
                           editing: _editing,
                           maxLines: 3,
@@ -255,17 +284,25 @@ class _DoctorProfessionalProfileScreenState
                   ),
                   const SizedBox(height: 16),
                   _ProfileSection(
-                    title: 'Availability & contact',
+                    title: l.tr(
+                        'Availability & contact', 'Disponibilité et contact'),
                     child: Column(
                       children: [
                         SwitchListTile.adaptive(
                           contentPadding: EdgeInsets.zero,
                           secondary: const Icon(Icons.toggle_on_outlined),
-                          title: const Text('Available for care'),
+                          title: Text(l.tr('Available for care',
+                              'Disponible pour les soins')),
                           subtitle: Text(
                             _isAvailable
-                                ? 'People can see your current availability.'
-                                : 'Your profile shows that you are unavailable.',
+                                ? l.tr(
+                                    'People can see your current availability.',
+                                    'Les personnes peuvent voir votre disponibilité actuelle.',
+                                  )
+                                : l.tr(
+                                    'Your profile shows that you are unavailable.',
+                                    'Votre profil indique que vous n’êtes pas disponible.',
+                                  ),
                           ),
                           value: _isAvailable,
                           onChanged: _editing
@@ -274,20 +311,23 @@ class _DoctorProfessionalProfileScreenState
                         ),
                         _ProfileField(
                           controller: _availability,
-                          label: 'Availability summary',
+                          label: l.tr('Availability summary',
+                              'Résumé des disponibilités'),
                           icon: Icons.schedule_outlined,
                           editing: _editing,
                         ),
                         _ProfileField(
                           controller: _phone,
-                          label: 'Professional phone',
+                          label: l.tr(
+                              'Professional phone', 'Téléphone professionnel'),
                           icon: Icons.phone_outlined,
                           editing: _editing,
                           keyboardType: TextInputType.phone,
                         ),
                         _ProfileField(
                           controller: _email,
-                          label: 'Professional email',
+                          label: l.tr(
+                              'Professional email', 'E-mail professionnel'),
                           icon: Icons.email_outlined,
                           editing: _editing,
                           keyboardType: TextInputType.emailAddress,
@@ -298,7 +338,10 @@ class _DoctorProfessionalProfileScreenState
                             return RegExp(r'^\S+@\S+\.\S+$')
                                     .hasMatch(value.trim())
                                 ? null
-                                : 'Enter a valid email address.';
+                                : l.tr(
+                                    'Enter a valid email address.',
+                                    'Saisis une adresse e-mail valide.',
+                                  );
                           },
                         ),
                       ],
@@ -318,7 +361,12 @@ class _DoctorProfessionalProfileScreenState
                               ),
                             )
                           : const Icon(Icons.check_rounded),
-                      label: Text(_saving ? 'Saving…' : 'Save preview changes'),
+                      label: Text(
+                        _saving
+                            ? l.tr('Saving…', 'Enregistrement…')
+                            : l.tr('Save changes',
+                                'Enregistrer les modifications'),
+                      ),
                     ),
                   ],
                 ],
@@ -330,9 +378,8 @@ class _DoctorProfessionalProfileScreenState
     );
   }
 
-  String? Function(String?) _required(String label) {
-    return (value) =>
-        value == null || value.trim().isEmpty ? 'Enter $label.' : null;
+  String? Function(String?) _required(String message) {
+    return (value) => value == null || value.trim().isEmpty ? message : null;
   }
 }
 

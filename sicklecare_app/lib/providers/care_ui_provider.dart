@@ -145,7 +145,8 @@ class CareUiProvider extends ChangeNotifier {
       _selectedFacility = _facilityWithId(_selectedFacility?.id);
       _hasLoaded = true;
     } catch (_) {
-      _errorMessage = 'We could not load the preview data. Please try again.';
+      _errorMessage =
+          'We could not load the care information. Please try again.';
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -468,7 +469,7 @@ class CareUiProvider extends ChangeNotifier {
         occurredAt: endedAt,
         type: HealthTimelineEventType.crisis,
         title: 'Pain crisis marked as ended',
-        description: 'Marked as ended in this local preview.',
+        description: 'Marked as ended for this session.',
         severity: crisis.intensity,
       ),
     );
@@ -535,9 +536,9 @@ class CareUiProvider extends ChangeNotifier {
       id: request.id,
       occurredAt: request.createdAt,
       type: HealthTimelineEventType.appointment,
-      title: 'Appointment request saved in preview',
+      title: 'Appointment request saved for this session',
       description:
-          '${request.facilityName} · ${request.preferredTiming} · Not sent to a care team.',
+          '${request.facilityName} · ${request.preferredTiming} · Saved for this session. Not sent to a care team.',
     );
   }
 

@@ -54,8 +54,8 @@ class _EmergencyInformationScreenState
               errorMessage: care.errorMessage,
               initialEmergencyOnly: true,
               locationLabel: l.tr(
-                'Emergency care · preview area',
-                'Soins d’urgence · zone de démonstration',
+                'Emergency care · nearby facilities',
+                'Soins d’urgence · établissements proches',
               ),
               onRetry: care.retry,
               onRefresh: () => care.load(force: true),
@@ -101,8 +101,8 @@ class _EmergencyInformationScreenState
                   const SizedBox(height: 6),
                   Text(
                     l.tr(
-                      'This changes only the local UI preview.',
-                      'Cette modification ne concerne que l’aperçu local de l’interface.',
+                      'Changes are kept for this app session.',
+                      'Les modifications sont conservées pour cette session de l’application.',
                     ),
                     style: TextStyle(
                       color:
@@ -181,8 +181,8 @@ class _EmergencyInformationScreenState
                     },
                     child: Text(
                       l.tr(
-                        'Save preview contact',
-                        'Enregistrer le contact d’aperçu',
+                        'Save contact',
+                        'Enregistrer le contact',
                       ),
                     ),
                   ),
@@ -203,8 +203,8 @@ class _EmergencyInformationScreenState
         SnackBar(
           content: Text(
             context.l10n.tr(
-              'Emergency contact updated in this preview.',
-              'Le contact d’urgence a été mis à jour dans cet aperçu.',
+              'Emergency contact updated for this session.',
+              'Le contact d’urgence a été mis à jour pour cette session.',
             ),
           ),
         ),
@@ -232,8 +232,8 @@ class _EmergencyInformationScreenState
                 StatusBanner(
                   tone: StatusBannerTone.error,
                   title: l.tr(
-                    'Emergency preview unavailable',
-                    'Aperçu d’urgence indisponible',
+                    'Emergency information unavailable',
+                    'Informations d’urgence indisponibles',
                   ),
                   message: care.errorMessage!,
                   action: TextButton.icon(
@@ -383,8 +383,8 @@ class _EmergencyInformationScreenState
                       const SizedBox(height: 8),
                       Text(
                         l.tr(
-                          'Browse preview facilities marked for emergency care. Confirm availability directly with the facility; this directory does not replace calling emergency services.',
-                          'Parcours les établissements de démonstration indiqués pour les urgences. Confirme la disponibilité directement auprès de l’établissement : cet annuaire ne remplace pas l’appel aux urgences.',
+                          'Browse nearby facilities marked for emergency care. Confirm availability directly with the facility; this directory does not replace calling emergency services.',
+                          'Parcours les établissements proches indiqués pour les urgences. Confirme la disponibilité directement auprès de l’établissement : cet annuaire ne remplace pas l’appel aux urgences.',
                         ),
                         style: TextStyle(
                           color: cs.onSurfaceVariant,
@@ -522,8 +522,8 @@ class _EmergencyInformationScreenState
                 StatusBanner(
                   tone: StatusBannerTone.warning,
                   title: l.tr(
-                    'Preview information only',
-                    'Informations de démonstration uniquement',
+                    'Check your emergency information',
+                    'Vérifie tes informations d’urgence',
                   ),
                   message: l.tr(
                     'This screen uses fictional values. Do not rely on it as a medical emergency record until secure profile and emergency-contact storage are agreed.',
