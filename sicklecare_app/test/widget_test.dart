@@ -725,7 +725,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('appointment requests validate and stay in the local preview',
+  testWidgets('appointment requests can be edited and removed locally',
       (tester) async {
     final provider = CareUiProvider(autoLoad: false);
     await provider.load();
@@ -778,7 +778,7 @@ void main() {
     await tester.tap(submit);
     await tester.pumpAndSettle();
 
-    expect(find.text('Pending'), findsOneWidget);
+    expect(find.text('Saved'), findsOneWidget);
     expect(find.text('Discuss next care visit'), findsOneWidget);
     expect(
       find.text('Appointment request saved for this session.'),
@@ -791,16 +791,60 @@ void main() {
       isTrue,
     );
     expect(provider.appointmentRequests, hasLength(1));
+    final requestId = provider.appointmentRequests.single.id;
+
+    final editRequest = find.byKey(Key('appointment-edit-$requestId'));
+    await tester.ensureVisible(editRequest);
+    await tester.tap(editRequest);
+    await tester.pumpAndSettle();
+    expect(find.text('Edit saved request'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('appointment-facility-select')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('SickleCare Community Clinic').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('appointment-team-select')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Haematology team').last);
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const Key('appointment-timing-next-week')),
+    );
+    final editedNote = find.byKey(const Key('appointment-note-field'));
+    await tester.ensureVisible(editedNote);
+    await tester.enterText(editedNote, 'Bring recent pain notes');
+    await tester.tap(find.text('Save changes'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('SickleCare Community Clinic'), findsOneWidget);
+    expect(find.text('Haematology team'), findsOneWidget);
+    expect(find.text('Next week'), findsOneWidget);
+    expect(find.text('Bring recent pain notes'), findsOneWidget);
+    expect(
+      provider.timeline.where((event) => event.id == requestId),
+      hasLength(1),
+    );
 
     // Rebuilding the route simulates returning to Appointments from another
-    // warrior tool. The local request belongs to the preview session, not the
+    // warrior tool. The saved request belongs to the active session, not the
     // particular page instance.
     await tester.pumpWidget(
       previewApp(const AppointmentRequestScreen(), provider: provider),
     );
     await tester.pumpAndSettle();
-    expect(find.text('Discuss next care visit'), findsOneWidget);
-    expect(find.text('1 local request'), findsOneWidget);
+    expect(find.text('Bring recent pain notes'), findsOneWidget);
+    expect(provider.appointmentRequests, hasLength(1));
+
+    final removeRequest = find.byKey(Key('appointment-remove-$requestId'));
+    await tester.ensureVisible(removeRequest);
+    await tester.tap(removeRequest);
+    await tester.pumpAndSettle();
+    expect(find.text('Remove saved request?'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('appointment-remove-confirm')));
+    await tester.pumpAndSettle();
+    expect(provider.appointmentRequests, isEmpty);
+    expect(provider.timeline.where((event) => event.id == requestId), isEmpty);
+    expect(find.text('No appointment requests yet'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -835,6 +879,64 @@ void main() {
     final submit = find.byKey(const Key('appointment-request-submit'));
     await tester.ensureVisible(submit);
     expect(submit, findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+      'saved appointment actions stay usable in French on a narrow phone',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(320, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final provider = CareUiProvider(autoLoad: false);
+    await provider.load();
+    const requestId = 'appointment-french-actions';
+    provider.addAppointmentRequest(
+      AppointmentRequestPreview(
+        id: requestId,
+        facilityName: 'Hôpital général SickleCare',
+        careTeamName: 'Équipe d’hématologie',
+        preferredTiming: 'Dès que possible',
+        note: 'Préparer des questions pour la consultation.',
+        createdAt: DateTime(2026, 12, 4, 9),
+      ),
+    );
+
+    await tester.pumpWidget(
+      previewApp(
+        const AppointmentRequestScreen(),
+        provider: provider,
+        locale: const Locale('fr'),
+        textScaler: TextScaler.linear(1.3),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final edit = find.byKey(Key('appointment-edit-$requestId'));
+    await tester.fling(
+      find.byKey(const Key('appointment-request-list')),
+      const Offset(0, -1000),
+      1000,
+    );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(edit);
+    await tester.tap(edit);
+    await tester.pumpAndSettle();
+    expect(find.text('Modifier la demande enregistrée'), findsOneWidget);
+    final save = find.text('Enregistrer les modifications');
+    await tester.ensureVisible(save);
+    expect(save, findsOneWidget);
+
+    await tester.tap(save);
+    await tester.pumpAndSettle();
+    final remove = find.byKey(Key('appointment-remove-$requestId'));
+    await tester.ensureVisible(remove);
+    await tester.tap(remove);
+    await tester.pumpAndSettle();
+    expect(find.text('Retirer la demande enregistrée ?'), findsOneWidget);
+    expect(
+      find.textContaining('n’annule pas de rendez-vous'),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 

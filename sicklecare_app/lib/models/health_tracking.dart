@@ -84,6 +84,26 @@ class AppointmentRequestPreview {
   final DateTime createdAt;
   final String note;
   final AppointmentRequestStatus status;
+
+  AppointmentRequestPreview copyWith({
+    String? id,
+    String? facilityName,
+    String? careTeamName,
+    String? preferredTiming,
+    DateTime? createdAt,
+    String? note,
+    AppointmentRequestStatus? status,
+  }) {
+    return AppointmentRequestPreview(
+      id: id ?? this.id,
+      facilityName: facilityName ?? this.facilityName,
+      careTeamName: careTeamName ?? this.careTeamName,
+      preferredTiming: preferredTiming ?? this.preferredTiming,
+      createdAt: createdAt ?? this.createdAt,
+      note: note ?? this.note,
+      status: status ?? this.status,
+    );
+  }
 }
 
 /// UI statuses reserved for the future scheduling contract. New local preview

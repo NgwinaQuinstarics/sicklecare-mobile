@@ -57,6 +57,81 @@ class _AppointmentRequestScreenState extends State<AppointmentRequestScreen> {
     );
   }
 
+  Future<void> _editRequest(AppointmentRequestPreview request) async {
+    final draft = await showModalBottomSheet<_AppointmentDraft>(
+      context: context,
+      isScrollControlled: true,
+      builder: (sheetContext) => _AppointmentRequestForm(
+        initialRequest: request,
+      ),
+    );
+    if (draft == null || !mounted) return;
+
+    context.read<CareUiProvider>().updateAppointmentRequest(
+          request.copyWith(
+            facilityName: draft.facility,
+            careTeamName: draft.careTeam,
+            preferredTiming: draft.preferredTiming,
+            note: draft.note,
+          ),
+        );
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          context.l10n.tr(
+            'Saved request updated for this session.',
+            'Demande enregistrée mise à jour pour cette session.',
+          ),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _confirmRemove(AppointmentRequestPreview request) async {
+    final l = context.l10n;
+    final shouldRemove = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(
+            l.tr('Remove saved request?', 'Retirer la demande enregistrée ?')),
+        content: Text(
+          l.tr(
+            'This only removes the request from this app session. It does not cancel an appointment with a care team.',
+            'Cela retire uniquement la demande de cette session de l’application. Cela n’annule pas de rendez-vous auprès d’une équipe de soins.',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: Text(l.tr('Keep request', 'Garder la demande')),
+          ),
+          FilledButton(
+            key: const Key('appointment-remove-confirm'),
+            style: FilledButton.styleFrom(
+              backgroundColor: Theme.of(dialogContext).colorScheme.error,
+              foregroundColor: Theme.of(dialogContext).colorScheme.onError,
+            ),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: Text(l.tr('Remove request', 'Retirer la demande')),
+          ),
+        ],
+      ),
+    );
+    if (shouldRemove != true || !mounted) return;
+
+    context.read<CareUiProvider>().removeAppointmentRequest(request.id);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          context.l10n.tr(
+            'Saved request removed from this session.',
+            'Demande enregistrée retirée de cette session.',
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
@@ -129,9 +204,15 @@ class _AppointmentRequestScreenState extends State<AppointmentRequestScreen> {
                   ),
                   const SizedBox(height: 10),
                   for (final request in requests) ...[
-                    _AppointmentRequestCard(request: request),
+                    _AppointmentRequestCard(
+                      request: request,
+                      onEdit: () => _editRequest(request),
+                      onRemove: () => _confirmRemove(request),
+                    ),
                     const SizedBox(height: 10),
                   ],
+                  _VisitPreparationCard(),
+                  const SizedBox(height: 8),
                   Align(
                     alignment: Alignment.centerLeft,
                     child: TextButton.icon(
@@ -220,8 +301,8 @@ class _AppointmentHero extends StatelessWidget {
           const SizedBox(height: 14),
           Text(
             context.l10n.tr(
-              '$requestCount local ${requestCount == 1 ? 'request' : 'requests'}',
-              '$requestCount demande${requestCount == 1 ? '' : 's'} locale${requestCount == 1 ? '' : 's'}',
+              '$requestCount saved ${requestCount == 1 ? 'request' : 'requests'}',
+              '$requestCount demande${requestCount == 1 ? '' : 's'} enregistrée${requestCount == 1 ? '' : 's'}',
             ),
             style: TextStyle(
               color: Colors.white.withValues(alpha: .9),
@@ -277,9 +358,15 @@ class _AppointmentEmptyState extends StatelessWidget {
 }
 
 class _AppointmentRequestCard extends StatelessWidget {
-  const _AppointmentRequestCard({required this.request});
+  const _AppointmentRequestCard({
+    required this.request,
+    required this.onEdit,
+    required this.onRemove,
+  });
 
   final AppointmentRequestPreview request;
+  final VoidCallback onEdit;
+  final VoidCallback onRemove;
 
   @override
   Widget build(BuildContext context) {
@@ -345,6 +432,87 @@ class _AppointmentRequestCard extends StatelessWidget {
               ),
             ],
           ),
+          const Divider(height: 26),
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            children: [
+              TextButton.icon(
+                key: Key('appointment-edit-${request.id}'),
+                onPressed: onEdit,
+                icon: const Icon(Icons.edit_calendar_outlined, size: 18),
+                label: Text(l.tr('Edit request', 'Modifier la demande')),
+              ),
+              TextButton.icon(
+                key: Key('appointment-remove-${request.id}'),
+                onPressed: onRemove,
+                style: TextButton.styleFrom(foregroundColor: cs.error),
+                icon: const Icon(Icons.delete_outline, size: 18),
+                label: Text(l.tr('Remove', 'Retirer')),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _VisitPreparationCard extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final cs = Theme.of(context).colorScheme;
+    return SectionCard(
+      padding: const EdgeInsets.all(15),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 42,
+            height: 42,
+            decoration: BoxDecoration(
+              color: cs.primary.withValues(alpha: .12),
+              borderRadius: BorderRadius.circular(13),
+            ),
+            child: Icon(Icons.fact_check_outlined, color: cs.primary),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l.tr('Prepare for a care conversation',
+                      'Prépare ton échange de soins'),
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  l.tr(
+                    'Review your health timeline and note questions you want to discuss. This does not replace professional medical advice.',
+                    'Consulte ta chronologie de santé et note les questions que tu souhaites aborder. Cela ne remplace pas un avis médical professionnel.',
+                  ),
+                  style: TextStyle(color: cs.onSurfaceVariant, height: 1.32),
+                ),
+                const SizedBox(height: 7),
+                TextButton.icon(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const HealthTimelineScreen(),
+                    ),
+                  ),
+                  icon: const Icon(Icons.timeline_outlined, size: 18),
+                  label: Text(
+                    l.tr('Review health timeline',
+                        'Consulter la chronologie de santé'),
+                  ),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );
@@ -397,9 +565,13 @@ class _StatusPill extends StatelessWidget {
 }
 
 class _AppointmentRequestForm extends StatefulWidget {
-  const _AppointmentRequestForm({this.initialFacilityName});
+  const _AppointmentRequestForm({
+    this.initialFacilityName,
+    this.initialRequest,
+  });
 
   final String? initialFacilityName;
+  final AppointmentRequestPreview? initialRequest;
 
   @override
   State<_AppointmentRequestForm> createState() =>
@@ -408,6 +580,7 @@ class _AppointmentRequestForm extends StatefulWidget {
 
 class _AppointmentRequestFormState extends State<_AppointmentRequestForm> {
   static const _selectedFacilityId = 'selected-facility';
+  static const _selectedCareTeamId = 'selected-care-team';
 
   final _formKey = GlobalKey<FormState>();
   final _noteController = TextEditingController();
@@ -417,9 +590,18 @@ class _AppointmentRequestFormState extends State<_AppointmentRequestForm> {
   bool _showTimingError = false;
 
   String? get _initialFacilityName {
-    final value = widget.initialFacilityName?.trim();
-    return value == null || value.isEmpty ? null : value;
+    final value =
+        widget.initialRequest?.facilityName ?? widget.initialFacilityName;
+    final trimmed = value?.trim();
+    return trimmed == null || trimmed.isEmpty ? null : trimmed;
   }
+
+  String? get _initialCareTeamName {
+    final trimmed = widget.initialRequest?.careTeamName.trim();
+    return trimmed == null || trimmed.isEmpty ? null : trimmed;
+  }
+
+  bool get _isEditing => widget.initialRequest != null;
 
   @override
   void initState() {
@@ -427,6 +609,11 @@ class _AppointmentRequestFormState extends State<_AppointmentRequestForm> {
     if (_initialFacilityName != null) {
       _facility = _selectedFacilityId;
     }
+    if (_initialCareTeamName != null) {
+      _careTeam = _selectedCareTeamId;
+    }
+    _preferredTiming = widget.initialRequest?.preferredTiming;
+    _noteController.text = widget.initialRequest?.note ?? '';
   }
 
   @override
@@ -448,9 +635,11 @@ class _AppointmentRequestFormState extends State<_AppointmentRequestForm> {
     Navigator.of(context).pop(
       _AppointmentDraft(
         facility: facility,
-        careTeam: _careTeamOptions
-            .singleWhere((option) => option.id == _careTeam)
-            .label(l),
+        careTeam: _careTeam == _selectedCareTeamId
+            ? _initialCareTeamName!
+            : _careTeamOptions
+                .singleWhere((option) => option.id == _careTeam)
+                .label(l),
         preferredTiming: _preferredTiming!,
         note: _noteController.text.trim(),
       ),
@@ -463,6 +652,7 @@ class _AppointmentRequestFormState extends State<_AppointmentRequestForm> {
     final cs = Theme.of(context).colorScheme;
     final keyboard = MediaQuery.viewInsetsOf(context).bottom;
     final selectedFacility = _initialFacilityName;
+    final selectedCareTeam = _initialCareTeamName;
     final facilityItems = <DropdownMenuItem<String>>[
       if (selectedFacility != null)
         DropdownMenuItem(
@@ -478,6 +668,23 @@ class _AppointmentRequestFormState extends State<_AppointmentRequestForm> {
             ),
           ),
     ];
+    final careTeamItems = <DropdownMenuItem<String>>[
+      if (selectedCareTeam != null)
+        DropdownMenuItem(
+          value: _selectedCareTeamId,
+          child: Text(selectedCareTeam),
+        ),
+      ..._careTeamOptions
+          .where((option) => option.label(l) != selectedCareTeam)
+          .map(
+            (option) => DropdownMenuItem(
+              value: option.id,
+              child: Text(option.label(l)),
+            ),
+          ),
+    ];
+    final showsCustomTiming = _preferredTiming != null &&
+        !_timingOptions.any((option) => option.label(l) == _preferredTiming);
     return SafeArea(
       child: ConstrainedBox(
         constraints: BoxConstraints(
@@ -503,15 +710,26 @@ class _AppointmentRequestFormState extends State<_AppointmentRequestForm> {
                 ),
                 const SizedBox(height: 20),
                 Text(
-                  l.tr('Request an appointment', 'Demander un rendez-vous'),
+                  _isEditing
+                      ? l.tr('Edit saved request',
+                          'Modifier la demande enregistrée')
+                      : l.tr(
+                          'Request an appointment',
+                          'Demander un rendez-vous',
+                        ),
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),
                 const SizedBox(height: 6),
                 Text(
-                  l.tr(
-                    'Choose your preferred care options and timing.',
-                    'Choisis tes préférences de soins et de disponibilité.',
-                  ),
+                  _isEditing
+                      ? l.tr(
+                          'Update the care options or timing you would prefer.',
+                          'Mets à jour les préférences de soins ou le créneau souhaité.',
+                        )
+                      : l.tr(
+                          'Choose your preferred care options and timing.',
+                          'Choisis tes préférences de soins et de disponibilité.',
+                        ),
                   style: TextStyle(color: cs.onSurfaceVariant),
                 ),
                 const SizedBox(height: 18),
@@ -540,14 +758,7 @@ class _AppointmentRequestFormState extends State<_AppointmentRequestForm> {
                         'Preferred care team', 'Équipe de soins souhaitée'),
                     prefixIcon: const Icon(Icons.groups_2_outlined),
                   ),
-                  items: _careTeamOptions
-                      .map(
-                        (option) => DropdownMenuItem(
-                          value: option.id,
-                          child: Text(option.label(l)),
-                        ),
-                      )
-                      .toList(growable: false),
+                  items: careTeamItems,
                   onChanged: (value) => setState(() => _careTeam = value),
                   validator: (value) => value == null
                       ? l.tr(
@@ -565,19 +776,26 @@ class _AppointmentRequestFormState extends State<_AppointmentRequestForm> {
                 Wrap(
                   spacing: 8,
                   runSpacing: 8,
-                  children: _timingOptions
-                      .map(
-                        (option) => ChoiceChip(
-                          key: Key('appointment-timing-${option.id}'),
-                          label: Text(option.label(l)),
-                          selected: _preferredTiming == option.label(l),
-                          onSelected: (_) => setState(() {
-                            _preferredTiming = option.label(l);
-                            _showTimingError = false;
-                          }),
-                        ),
-                      )
-                      .toList(growable: false),
+                  children: [
+                    if (showsCustomTiming)
+                      ChoiceChip(
+                        key: const Key('appointment-timing-saved'),
+                        label: Text(_preferredTiming!),
+                        selected: true,
+                        onSelected: (_) {},
+                      ),
+                    ..._timingOptions.map(
+                      (option) => ChoiceChip(
+                        key: Key('appointment-timing-${option.id}'),
+                        label: Text(option.label(l)),
+                        selected: _preferredTiming == option.label(l),
+                        onSelected: (_) => setState(() {
+                          _preferredTiming = option.label(l);
+                          _showTimingError = false;
+                        }),
+                      ),
+                    ),
+                  ],
                 ),
                 if (_showTimingError) ...[
                   const SizedBox(height: 6),
@@ -614,19 +832,31 @@ class _AppointmentRequestFormState extends State<_AppointmentRequestForm> {
                 const SizedBox(height: 8),
                 StatusBanner(
                   tone: StatusBannerTone.warning,
-                  title: l.tr('Not a booking', 'Ce n’est pas une réservation'),
-                  message: l.tr(
-                    'Saving keeps this request in this app session. It does not book an appointment or send it to a care team.',
-                    'L’enregistrement conserve cette demande dans cette session de l’application. Il ne réserve pas de rendez-vous et ne l’envoie pas à une équipe de soins.',
-                  ),
+                  title: _isEditing
+                      ? l.tr('Changes stay private',
+                          'Les modifications restent privées')
+                      : l.tr('Not a booking', 'Ce n’est pas une réservation'),
+                  message: _isEditing
+                      ? l.tr(
+                          'Changes stay in this app session. They do not send, cancel, or change an appointment with a care team.',
+                          'Les modifications restent dans cette session de l’application. Elles n’envoient, n’annulent ni ne modifient un rendez-vous auprès d’une équipe de soins.',
+                        )
+                      : l.tr(
+                          'Saving keeps this request in this app session. It does not book an appointment or send it to a care team.',
+                          'L’enregistrement conserve cette demande dans cette session de l’application. Il ne réserve pas de rendez-vous et ne l’envoie pas à une équipe de soins.',
+                        ),
                 ),
                 const SizedBox(height: 18),
                 FilledButton.icon(
                   key: const Key('appointment-request-submit'),
                   onPressed: _submit,
-                  icon: const Icon(Icons.add_task_outlined),
+                  icon: Icon(
+                    _isEditing ? Icons.save_outlined : Icons.add_task_outlined,
+                  ),
                   label: Text(
-                    l.tr('Save request', 'Enregistrer la demande'),
+                    _isEditing
+                        ? l.tr('Save changes', 'Enregistrer les modifications')
+                        : l.tr('Save request', 'Enregistrer la demande'),
                   ),
                 ),
               ],
@@ -660,13 +890,13 @@ extension on AppointmentRequestStatus {
       };
 
   IconData get icon => switch (this) {
-        AppointmentRequestStatus.pending => Icons.hourglass_top_rounded,
+        AppointmentRequestStatus.pending => Icons.bookmark_added_outlined,
         AppointmentRequestStatus.confirmed => Icons.check_circle_outline,
         AppointmentRequestStatus.declined => Icons.cancel_outlined,
       };
 
   String label(L10n l) => switch (this) {
-        AppointmentRequestStatus.pending => l.tr('Pending', 'En attente'),
+        AppointmentRequestStatus.pending => l.tr('Saved', 'Enregistrée'),
         AppointmentRequestStatus.confirmed => l.tr('Confirmed', 'Confirmé'),
         AppointmentRequestStatus.declined =>
           l.tr('Unavailable', 'Indisponible'),

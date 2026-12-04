@@ -495,6 +495,34 @@ class CareUiProvider extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Updates only a request saved for the active app session. This has no
+  /// scheduling, messaging, notification, or care-team side effect.
+  void updateAppointmentRequest(AppointmentRequestPreview request) {
+    final exists = _appointmentRequests.any((item) => item.id == request.id);
+    if (!exists) {
+      return;
+    }
+    _appointmentRequests = _appointmentRequests
+        .map((item) => item.id == request.id ? request : item)
+        .toList()
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    _addTimelineEvent(_timelineEventForAppointmentRequest(request));
+    notifyListeners();
+  }
+
+  /// Removes only a request saved for the active app session. It does not
+  /// cancel a booking because this presentation layer never creates one.
+  void removeAppointmentRequest(String requestId) {
+    final exists = _appointmentRequests.any((item) => item.id == requestId);
+    if (!exists) {
+      return;
+    }
+    _appointmentRequests =
+        _appointmentRequests.where((item) => item.id != requestId).toList();
+    _timeline = _timeline.where((event) => event.id != requestId).toList();
+    notifyListeners();
+  }
+
   bool logHydration(int millilitres, {DateTime? occurredAt}) {
     if (millilitres <= 0) {
       return _showValidationError('Enter an amount greater than zero.');
