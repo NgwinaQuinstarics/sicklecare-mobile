@@ -35,6 +35,10 @@ class L10n {
   String get navCheckin => tr('Check-in', 'Check-in');
   String get navReminders => tr('Reminders', 'Rappels');
   String get navAssistant => tr('Assistant', 'Assistant');
+  String get navCare => tr('My care', 'Mes soins');
+  String get navFindCare => tr('Find care', 'Trouver');
+  String get navLearn => tr('Learn', 'Apprendre');
+  String get navProfile => tr('Profile', 'Profil');
 
   // ---- Dashboard ----
   String hello(String name) => tr('Hello, $name', 'Bonjour, $name');

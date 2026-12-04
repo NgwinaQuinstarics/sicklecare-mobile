@@ -15,12 +15,15 @@ import 'settings/settings_screen.dart';
 import 'admin/admin_screen.dart';
 import 'care/care_hub_screen.dart';
 import 'care/education_library_screen.dart';
+import 'ai_chat_screen.dart';
+import 'history_screen.dart';
+import 'reminders_screen.dart';
+import 'tracker_screen.dart';
 
 /// Home dashboard tab: greeting + today's snapshot (hydration, pain, next
 /// reminder) + quick actions + secondary "explore" shortcuts.
 class DashboardScreen extends StatelessWidget {
-  final void Function(int) onNavigate;
-  const DashboardScreen({super.key, required this.onNavigate});
+  const DashboardScreen({super.key});
 
   static int _minOfDay(DateTime t) => t.hour * 60 + t.minute;
 
@@ -222,7 +225,9 @@ class DashboardScreen extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             SectionCard(
-              onTap: () => onNavigate(3),
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => const RemindersScreen()),
+              ),
               child: Row(
                 children: [
                   _IconBadge(icon: Icons.alarm, color: cs.primary),
@@ -310,7 +315,11 @@ class DashboardScreen extends StatelessWidget {
                     child: _ActionButton(
                         icon: Icons.add,
                         label: l.navCheckin,
-                        onTap: () => onNavigate(2))),
+                        onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => const TrackerScreen(),
+                              ),
+                            ))),
                 const SizedBox(width: 12),
                 Expanded(
                     child: _ActionButton(
@@ -331,13 +340,21 @@ class DashboardScreen extends StatelessWidget {
                     child: _ActionButton(
                         icon: Icons.smart_toy_outlined,
                         label: l.aiAssistant,
-                        onTap: () => onNavigate(4))),
+                        onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => const AIChatScreen(),
+                              ),
+                            ))),
                 const SizedBox(width: 12),
                 Expanded(
                     child: _ActionButton(
                         icon: Icons.picture_as_pdf_outlined,
                         label: l.tr('Doctor report', 'Rapport médecin'),
-                        onTap: () => onNavigate(1))),
+                        onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => const HistoryScreen(),
+                              ),
+                            ))),
               ],
             ),
             const SizedBox(height: 20),

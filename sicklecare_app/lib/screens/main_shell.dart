@@ -3,12 +3,13 @@ import 'package:provider/provider.dart';
 
 import '../l10n/strings.dart';
 import '../providers/auth_provider.dart';
+import '../providers/care_ui_provider.dart';
+import 'care/care_hub_screen.dart';
+import 'care/education_library_screen.dart';
 import 'doctor/doctor_dashboard_screen.dart';
+import 'facilities/facilities_screen.dart';
 import 'home_screen.dart';
-import 'history_screen.dart';
-import 'tracker_screen.dart';
-import 'reminders_screen.dart';
-import 'ai_chat_screen.dart';
+import 'profile_screen.dart';
 
 /// Root authenticated shell: bottom navigation + persistent tabs.
 class MainShell extends StatefulWidget {
@@ -25,8 +26,7 @@ class _MainShellState extends State<MainShell> {
   @override
   void initState() {
     super.initState();
-    _tabs = List<Widget?>.filled(5, null)
-      ..[0] = DashboardScreen(onNavigate: _go);
+    _tabs = List<Widget?>.filled(5, null)..[0] = const DashboardScreen();
   }
 
   void _go(int i) {
@@ -41,17 +41,17 @@ class _MainShellState extends State<MainShell> {
   Widget _buildTab(int index) {
     switch (index) {
       case 0:
-        return DashboardScreen(onNavigate: _go);
+        return const DashboardScreen();
       case 1:
-        return const HistoryScreen();
+        return const CareHubScreen();
       case 2:
-        return const TrackerScreen();
+        return const _CareDirectoryTab();
       case 3:
-        return const RemindersScreen();
+        return const EducationLibraryScreen();
       case 4:
-        return const AIChatScreen();
+        return const ProfileScreen();
       default:
-        return DashboardScreen(onNavigate: _go);
+        return const DashboardScreen();
     }
   }
 
@@ -78,6 +78,7 @@ class _MainShellState extends State<MainShell> {
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,
         onDestinationSelected: _go,
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
         destinations: [
           NavigationDestination(
             icon: const Icon(Icons.home_outlined),
@@ -85,27 +86,54 @@ class _MainShellState extends State<MainShell> {
             label: l.navHome,
           ),
           NavigationDestination(
-            icon: const Icon(Icons.insights_outlined),
-            selectedIcon: const Icon(Icons.insights),
-            label: l.navTracking,
+            icon: const Icon(Icons.favorite_outline),
+            selectedIcon: const Icon(Icons.favorite),
+            label: l.navCare,
           ),
           NavigationDestination(
-            icon: const Icon(Icons.add_circle_outline),
-            selectedIcon: const Icon(Icons.add_circle),
-            label: l.navCheckin,
+            icon: const Icon(Icons.local_hospital_outlined),
+            selectedIcon: const Icon(Icons.local_hospital),
+            label: l.navFindCare,
           ),
           NavigationDestination(
-            icon: const Icon(Icons.notifications_outlined),
-            selectedIcon: const Icon(Icons.notifications),
-            label: l.navReminders,
+            icon: const Icon(Icons.menu_book_outlined),
+            selectedIcon: const Icon(Icons.menu_book),
+            label: l.navLearn,
           ),
           NavigationDestination(
-            icon: const Icon(Icons.smart_toy_outlined),
-            selectedIcon: const Icon(Icons.smart_toy),
-            label: l.navAssistant,
+            icon: const Icon(Icons.person_outline),
+            selectedIcon: const Icon(Icons.person),
+            label: l.navProfile,
           ),
         ],
       ),
+    );
+  }
+}
+
+class _CareDirectoryTab extends StatelessWidget {
+  const _CareDirectoryTab();
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final care = context.watch<CareUiProvider>();
+    final viewState = care.isLoading && !care.hasLoaded
+        ? FacilitiesViewState.loading
+        : !care.hasLoaded && care.errorMessage != null
+            ? FacilitiesViewState.error
+            : FacilitiesViewState.content;
+    return FacilitiesScreen(
+      facilities: care.facilities,
+      viewState: viewState,
+      errorMessage: care.errorMessage,
+      locationLabel: l.tr(
+        'Douala · nearby facilities',
+        'Douala · établissements proches',
+      ),
+      onRetry: care.retry,
+      onRefresh: () => care.load(force: true),
+      onFacilitySelected: care.selectFacility,
     );
   }
 }
