@@ -1497,6 +1497,88 @@ void main() {
     );
     expect(prepareRequest, findsOneWidget);
     expect(find.text('Préparer une demande'), findsOneWidget);
+
+    final reportInformation =
+        find.byKey(const Key('facility-report-information'));
+    await tester.ensureVisible(reportInformation);
+    await tester.pumpAndSettle();
+    expect(reportInformation, findsOneWidget);
+    await tester.tap(reportInformation);
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Signaler un problème avec cette fiche'),
+      findsOneWidget,
+    );
+
+    final addressCategory = find.byKey(const Key('facility-report-address'));
+    await tester.ensureVisible(addressCategory);
+    await tester.pumpAndSettle();
+    await tester.tap(addressCategory);
+    final saveReport = find.byKey(const Key('facility-report-submit'));
+    await tester.scrollUntilVisible(
+      saveReport,
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(saveReport);
+    await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'Ton signalement a été enregistré dans cette session de l’application et n’a pas été envoyé à l’équipe de l’annuaire.',
+      ),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('facility detail validates and saves a local directory report',
+      (tester) async {
+    final provider = CareUiProvider(autoLoad: false);
+    await provider.load();
+    final facility = provider.facilities.first;
+    await tester.pumpWidget(
+      previewApp(
+        FacilityDetailScreen(facility: facility),
+        provider: provider,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final reportInformation =
+        find.byKey(const Key('facility-report-information'));
+    await tester.ensureVisible(reportInformation);
+    await tester.pumpAndSettle();
+    await tester.tap(reportInformation);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text('Report an issue with this listing'),
+      findsOneWidget,
+    );
+    final saveReport = find.byKey(const Key('facility-report-submit'));
+    await tester.scrollUntilVisible(
+      saveReport,
+      300,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.tap(saveReport);
+    await tester.pump();
+    expect(find.text('Choose what needs correction.'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('facility-report-address')));
+    await tester.enterText(
+      find.byKey(const Key('facility-report-note')),
+      'The phone number is out of date.',
+    );
+    await tester.tap(saveReport);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.text(
+        'Your report was saved in this app session and was not sent to the directory team.',
+      ),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 

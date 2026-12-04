@@ -121,6 +121,23 @@ class FacilityDetailScreen extends StatelessWidget {
     );
   }
 
+  Future<void> _reportListing(BuildContext context) async {
+    final submitted = await showModalBottomSheet<bool>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => const _FacilityReportSheet(),
+    );
+
+    if (submitted != true || !context.mounted) return;
+    _showMessage(
+      context,
+      context.l10n.tr(
+        'Your report was saved in this app session and was not sent to the directory team.',
+        'Ton signalement a été enregistré dans cette session de l’application et n’a pas été envoyé à l’équipe de l’annuaire.',
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final title = facility.name;
@@ -154,6 +171,7 @@ class FacilityDetailScreen extends StatelessWidget {
             onEmail: facility.email == null ? null : () => _email(context),
             onWebsite:
                 facility.website == null ? null : () => _website(context),
+            onReportListing: () => _reportListing(context),
           ),
       },
     );
@@ -167,6 +185,7 @@ class _FacilityDetailContent extends StatelessWidget {
   final VoidCallback? onRequestAppointment;
   final VoidCallback? onEmail;
   final VoidCallback? onWebsite;
+  final VoidCallback onReportListing;
 
   const _FacilityDetailContent({
     required this.facility,
@@ -175,6 +194,7 @@ class _FacilityDetailContent extends StatelessWidget {
     this.onRequestAppointment,
     this.onEmail,
     this.onWebsite,
+    required this.onReportListing,
   });
 
   @override
@@ -202,6 +222,7 @@ class _FacilityDetailContent extends StatelessWidget {
           onRequestAppointment: onRequestAppointment,
           onEmail: onEmail,
           onWebsite: onWebsite,
+          onReportListing: onReportListing,
         );
 
         return SafeArea(
@@ -987,6 +1008,7 @@ class _ContactPanel extends StatelessWidget {
   final VoidCallback? onRequestAppointment;
   final VoidCallback? onEmail;
   final VoidCallback? onWebsite;
+  final VoidCallback onReportListing;
 
   const _ContactPanel({
     required this.facility,
@@ -995,6 +1017,7 @@ class _ContactPanel extends StatelessWidget {
     this.onRequestAppointment,
     this.onEmail,
     this.onWebsite,
+    required this.onReportListing,
   });
 
   @override
@@ -1078,7 +1101,273 @@ class _ContactPanel extends StatelessWidget {
               label: Text(l.tr('Prepare request', 'Préparer une demande')),
             ),
           ],
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 16),
+            child: Divider(),
+          ),
+          _DirectoryInformation(
+            onReportListing: onReportListing,
+          ),
         ],
+      ),
+    );
+  }
+}
+
+class _DirectoryInformation extends StatelessWidget {
+  final VoidCallback onReportListing;
+
+  const _DirectoryInformation({required this.onReportListing});
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final cs = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: cs.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                Icons.info_outline,
+                color: cs.primary,
+                size: 20,
+              ),
+              const SizedBox(width: 9),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l.tr('Directory information',
+                          'Informations de l’annuaire'),
+                      style: Theme.of(context).textTheme.titleSmall,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      l.tr(
+                        'Confirm the address, opening hours and available services directly with the facility.',
+                        'Confirme directement l’adresse, les horaires et les services disponibles auprès de l’établissement.',
+                      ),
+                      style: TextStyle(
+                        color: cs.onSurfaceVariant,
+                        fontSize: 12.5,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 6),
+          TextButton(
+            key: const Key('facility-report-information'),
+            onPressed: onReportListing,
+            style: TextButton.styleFrom(
+              alignment: Alignment.centerLeft,
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(Icons.flag_outlined, size: 18),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    l.tr(
+                      'Report incorrect information',
+                      'Signaler une information incorrecte',
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+enum _FacilityReportCategory { address, contact, hours, services, other }
+
+class _FacilityReportSheet extends StatefulWidget {
+  const _FacilityReportSheet();
+
+  @override
+  State<_FacilityReportSheet> createState() => _FacilityReportSheetState();
+}
+
+class _FacilityReportSheetState extends State<_FacilityReportSheet> {
+  final _noteController = TextEditingController();
+  _FacilityReportCategory? _category;
+  bool _showCategoryError = false;
+
+  @override
+  void dispose() {
+    _noteController.dispose();
+    super.dispose();
+  }
+
+  void _submit() {
+    if (_category == null) {
+      setState(() => _showCategoryError = true);
+      return;
+    }
+    Navigator.of(context).pop(true);
+  }
+
+  String _label(_FacilityReportCategory category, L10n l) => switch (category) {
+        _FacilityReportCategory.address => l.tr('Address', 'Adresse'),
+        _FacilityReportCategory.contact =>
+          l.tr('Contact details', 'Coordonnées'),
+        _FacilityReportCategory.hours => l.tr('Opening hours', 'Horaires'),
+        _FacilityReportCategory.services => l.tr('Services', 'Services'),
+        _FacilityReportCategory.other => l.tr('Other', 'Autre'),
+      };
+
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final cs = Theme.of(context).colorScheme;
+    final keyboard = MediaQuery.viewInsetsOf(context).bottom;
+    return SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * .88,
+        ),
+        child: SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(20, 16, 20, keyboard + 24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Center(
+                child: Container(
+                  width: 42,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: cs.outlineVariant,
+                    borderRadius: BorderRadius.circular(99),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
+              Text(
+                l.tr(
+                  'Report an issue with this listing',
+                  'Signaler un problème avec cette fiche',
+                ),
+                style: Theme.of(context).textTheme.headlineSmall,
+              ),
+              const SizedBox(height: 6),
+              Text(
+                l.tr(
+                  'Tell us which directory detail needs to be checked. This does not change the facility record.',
+                  'Indique quel détail de l’annuaire doit être vérifié. Cela ne modifie pas la fiche de l’établissement.',
+                ),
+                style: TextStyle(color: cs.onSurfaceVariant),
+              ),
+              const SizedBox(height: 20),
+              Text(
+                l.tr('What needs correction?', 'Que faut-il corriger ?'),
+                style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: _FacilityReportCategory.values
+                    .map(
+                      (category) => ChoiceChip(
+                        key: Key('facility-report-${category.name}'),
+                        label: Text(_label(category, l)),
+                        selected: _category == category,
+                        onSelected: (selected) => setState(() {
+                          _category = selected ? category : null;
+                          _showCategoryError = false;
+                        }),
+                      ),
+                    )
+                    .toList(),
+              ),
+              if (_showCategoryError) ...[
+                const SizedBox(height: 6),
+                Text(
+                  l.tr(
+                    'Choose what needs correction.',
+                    'Choisis ce qui doit être corrigé.',
+                  ),
+                  style: TextStyle(color: cs.error),
+                ),
+              ],
+              const SizedBox(height: 18),
+              TextFormField(
+                key: const Key('facility-report-note'),
+                controller: _noteController,
+                maxLines: 3,
+                maxLength: 250,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: InputDecoration(
+                  labelText: l.tr('Note (optional)', 'Note (facultative)'),
+                  hintText: l.tr(
+                    'Describe only the listing problem.',
+                    'Décris seulement le problème de la fiche.',
+                  ),
+                  helperText: l.tr(
+                    'Do not include personal or medical information.',
+                    'N’ajoute pas d’information personnelle ou médicale.',
+                  ),
+                  alignLabelWithHint: true,
+                  prefixIcon: const Padding(
+                    padding: EdgeInsets.only(bottom: 52),
+                    child: Icon(Icons.notes_outlined),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: cs.secondaryContainer,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(Icons.lock_outline, color: cs.onSecondaryContainer),
+                    const SizedBox(width: 9),
+                    Expanded(
+                      child: Text(
+                        l.tr(
+                          'Saving keeps this report in the current app session. It is not sent to the directory team yet.',
+                          'L’enregistrement garde ce signalement dans la session actuelle de l’application. Il n’est pas encore envoyé à l’équipe de l’annuaire.',
+                        ),
+                        style: TextStyle(color: cs.onSecondaryContainer),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 18),
+              FilledButton.icon(
+                key: const Key('facility-report-submit'),
+                onPressed: _submit,
+                icon: const Icon(Icons.flag_outlined),
+                label: Text(l.tr('Save report', 'Enregistrer le signalement')),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
