@@ -4,6 +4,7 @@ import '../../l10n/strings.dart';
 import '../../models/healthcare_facility.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/facility_map_preview.dart';
+import '../../widgets/facility_listing_status.dart';
 import '../../widgets/section_card.dart';
 import 'facility_detail_screen.dart';
 
@@ -323,6 +324,12 @@ class _FacilitiesContent extends StatelessWidget {
               : constraints.maxWidth >= 720
                   ? 2
                   : 1;
+          final textScale = MediaQuery.textScalerOf(context).scale(1);
+          // Grid cards cannot grow to fit their content. Give the status and
+          // service rows a comfortable baseline height, then make room for
+          // larger accessibility text instead of clipping the footer.
+          final facilityCardExtent =
+              400 + ((textScale - 1).clamp(0.0, 0.5) * 220);
           return ListView(
             key: const Key('facilities-list'),
             physics: const AlwaysScrollableScrollPhysics(),
@@ -502,10 +509,7 @@ class _FacilitiesContent extends StatelessWidget {
                           gridDelegate:
                               SliverGridDelegateWithFixedCrossAxisCount(
                             crossAxisCount: columnCount,
-                            // A card can wrap its service chips at tablet
-                            // widths; leave enough vertical room rather than
-                            // clipping the contact affordance.
-                            mainAxisExtent: 292,
+                            mainAxisExtent: facilityCardExtent,
                             crossAxisSpacing: 12,
                             mainAxisSpacing: 12,
                           ),
@@ -762,17 +766,20 @@ class _FacilityCard extends StatelessWidget {
             children: [
               _StatusChip(
                 label: facility.isOpen
-                    ? l.tr('Open now', 'Ouvert actuellement')
-                    : l.tr('Closed', 'Fermé'),
+                    ? l.tr('Reported open', 'Ouvert signalé')
+                    : l.tr('Reported closed', 'Fermé signalé'),
                 color: statusColor,
                 icon: facility.isOpen ? Icons.circle : Icons.schedule,
               ),
               if (facility.hasEmergencyCare)
                 _StatusChip(
-                  label: l.tr('Emergency', 'Urgence'),
+                  label: l.tr('Emergency reported', 'Urgence signalée'),
                   color: const Color(0xFFC83A4B),
                   icon: Icons.emergency_outlined,
                 ),
+              FacilityListingStatusBadge(
+                status: facility.listingVerificationStatus,
+              ),
             ],
           ),
           const SizedBox(height: 12),

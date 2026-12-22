@@ -1330,6 +1330,10 @@ void main() {
       find.text('SickleCare Community Clinic', skipOffstage: false),
       findsOneWidget,
     );
+    expect(
+      find.text('Not verified in SickleCare', skipOffstage: false),
+      findsWidgets,
+    );
   });
 
   testWidgets(
@@ -1427,7 +1431,8 @@ void main() {
 
     expect(find.text('Trouver des soins'), findsOneWidget);
     expect(find.text('Établissements proches'), findsOneWidget);
-    expect(find.text('Ouvert actuellement'), findsWidgets);
+    expect(find.text('Ouvert signalé'), findsWidgets);
+    expect(find.text('Non vérifiée dans SickleCare'), findsWidgets);
 
     final openMap = find.byKey(const Key('open-facility-map-preview'));
     await tester.scrollUntilVisible(
@@ -1480,7 +1485,7 @@ void main() {
 
     expect(find.text('SickleCare General Hospital'), findsWidgets);
     expect(
-      find.text('Services disponibles', skipOffstage: false),
+      find.text('Services signalés', skipOffstage: false),
       findsOneWidget,
     );
     expect(
@@ -1503,6 +1508,8 @@ void main() {
     await tester.ensureVisible(reportInformation);
     await tester.pumpAndSettle();
     expect(reportInformation, findsOneWidget);
+    expect(find.text('Non vérifiée dans SickleCare'), findsOneWidget);
+    expect(find.textContaining('Date indisponible'), findsOneWidget);
     await tester.tap(reportInformation);
     await tester.pumpAndSettle();
     expect(

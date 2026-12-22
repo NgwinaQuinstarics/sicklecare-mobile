@@ -125,6 +125,8 @@ class MockCareUiRepository implements CareUiRepository {
           isOpen: true,
           hasEmergencyCare: true,
           description: 'A full-service hospital listed for facility discovery.',
+          listingVerificationStatus:
+              FacilityListingVerificationStatus.unverified,
         ),
         HealthcareFacility(
           id: 'mock-facility-bonaberi-clinic',
@@ -152,6 +154,8 @@ class MockCareUiRepository implements CareUiRepository {
           isOpen: true,
           hasEmergencyCare: false,
           description: 'A neighbourhood clinic listed for care discovery.',
+          listingVerificationStatus:
+              FacilityListingVerificationStatus.unverified,
         ),
         HealthcareFacility(
           id: 'mock-facility-akwa-health-centre',
@@ -181,6 +185,8 @@ class MockCareUiRepository implements CareUiRepository {
           isOpen: false,
           hasEmergencyCare: false,
           description: 'A primary care centre listed for care discovery.',
+          listingVerificationStatus:
+              FacilityListingVerificationStatus.unverified,
         ),
       ],
       medications: [

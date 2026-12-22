@@ -4,6 +4,14 @@ enum FacilityType {
   healthCenter,
 }
 
+/// How much of a directory listing has been independently checked in
+/// SickleCare. A real directory adapter should supply the source, verifier,
+/// scope, and dates before a listing is marked as verified.
+enum FacilityListingVerificationStatus {
+  unverified,
+  verified,
+}
+
 extension FacilityTypeLabel on FacilityType {
   String get label {
     switch (this) {
@@ -64,6 +72,9 @@ class HealthcareFacility {
     required this.isOpen,
     required this.hasEmergencyCare,
     required this.description,
+    this.listingVerificationStatus =
+        FacilityListingVerificationStatus.unverified,
+    this.lastUpdatedAt,
     this.email,
     this.website,
     this.imageUrl,
@@ -85,6 +96,11 @@ class HealthcareFacility {
   final bool isOpen;
   final bool hasEmergencyCare;
   final String description;
+  final FacilityListingVerificationStatus listingVerificationStatus;
+
+  /// When no trusted listing source has supplied a date, this stays null
+  /// rather than presenting a fabricated freshness date to the user.
+  final DateTime? lastUpdatedAt;
   final String? imageUrl;
 
   HealthcareFacility copyWith({
@@ -104,6 +120,9 @@ class HealthcareFacility {
     bool? isOpen,
     bool? hasEmergencyCare,
     String? description,
+    FacilityListingVerificationStatus? listingVerificationStatus,
+    DateTime? lastUpdatedAt,
+    bool clearLastUpdatedAt = false,
     String? imageUrl,
   }) {
     return HealthcareFacility(
@@ -123,6 +142,10 @@ class HealthcareFacility {
       isOpen: isOpen ?? this.isOpen,
       hasEmergencyCare: hasEmergencyCare ?? this.hasEmergencyCare,
       description: description ?? this.description,
+      listingVerificationStatus:
+          listingVerificationStatus ?? this.listingVerificationStatus,
+      lastUpdatedAt:
+          clearLastUpdatedAt ? null : lastUpdatedAt ?? this.lastUpdatedAt,
       imageUrl: imageUrl ?? this.imageUrl,
     );
   }

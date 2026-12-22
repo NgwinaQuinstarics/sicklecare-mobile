@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../l10n/strings.dart';
 import '../../models/healthcare_facility.dart';
 import '../../widgets/empty_state.dart';
+import '../../widgets/facility_listing_status.dart';
 import '../../widgets/section_card.dart';
 import '../care/appointment_request_screen.dart';
 
@@ -212,7 +213,10 @@ class _FacilityDetailContent extends StatelessWidget {
           const SizedBox(height: 14),
           _AboutCard(description: facility.description),
           const SizedBox(height: 14),
-          _ServicesCard(services: facility.services),
+          _ServicesCard(
+            services: facility.services,
+            listingVerificationStatus: facility.listingVerificationStatus,
+          ),
         ];
 
         final contact = _ContactPanel(
@@ -383,8 +387,8 @@ class _FacilityOpenStatus extends StatelessWidget {
             Flexible(
               child: Text(
                 isOpen
-                    ? l.tr('Open now', 'Ouvert actuellement')
-                    : l.tr('Closed', 'Fermé'),
+                    ? l.tr('Reported open', 'Ouvert signalé')
+                    : l.tr('Reported closed', 'Fermé signalé'),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
@@ -423,7 +427,7 @@ class _FacilityHeroDetails extends StatelessWidget {
             _HeroPill(label: _facilityTypeLabel(context, facility.type)),
             if (facility.hasEmergencyCare)
               _HeroPill(
-                label: l.tr('Emergency care', "Soins d’urgence"),
+                label: l.tr('Emergency reported', 'Urgence signalée'),
                 icon: Icons.emergency_outlined,
               ),
           ],
@@ -515,10 +519,10 @@ class _OverviewCard extends StatelessWidget {
               _OverviewMetric(
                 icon: Icons.medical_services_outlined,
                 label: facility.hasEmergencyCare
-                    ? l.tr('Emergency care', "Soins d’urgence")
+                    ? l.tr('Emergency reported', 'Urgence signalée')
                     : l.tr('Scheduled care', 'Soins sur rendez-vous'),
                 detail: facility.hasEmergencyCare
-                    ? l.tr('Available here', 'Disponible ici')
+                    ? l.tr('Call to confirm', 'Appelez pour confirmer')
                     : l.tr('Call before visiting', 'Appelez avant la visite'),
                 color: facility.hasEmergencyCare
                     ? const Color(0xFFC83A4B)
@@ -526,15 +530,13 @@ class _OverviewCard extends StatelessWidget {
               ),
               _OverviewMetric(
                 icon: Icons.verified_user_outlined,
-                label: _availableServiceCountLabel(
+                label: _listedServiceCountLabel(
                   l,
-                  facility.services
-                      .where((service) => service.isAvailable)
-                      .length,
+                  facility.services.length,
                 ),
-                detail:
-                    l.tr('shown as available', 'indiqués comme disponibles'),
-                color: const Color(0xFF2E9B62),
+                detail: l.tr(
+                    'reported in this listing', 'signalés sur cette fiche'),
+                color: const Color(0xFF9A6700),
               ),
             ],
           ),
@@ -900,8 +902,12 @@ class _AboutCard extends StatelessWidget {
 
 class _ServicesCard extends StatelessWidget {
   final List<FacilityService> services;
+  final FacilityListingVerificationStatus listingVerificationStatus;
 
-  const _ServicesCard({required this.services});
+  const _ServicesCard({
+    required this.services,
+    required this.listingVerificationStatus,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -911,13 +917,13 @@ class _ServicesCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(l.tr('Available services', 'Services disponibles'),
+          Text(l.tr('Services listed', 'Services signalés'),
               style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 5),
           Text(
             l.tr(
-              'Availability is a guide. Call ahead to confirm before your visit.',
-              'La disponibilité est indicative. Appelez avant votre visite pour confirmer.',
+              'Services are reported in this listing. Call ahead to confirm before your visit.',
+              'Les services sont signalés sur cette fiche. Appelez avant votre visite pour confirmer.',
             ),
             style: TextStyle(color: cs.onSurfaceVariant, fontSize: 12.5),
           ),
@@ -931,7 +937,12 @@ class _ServicesCard extends StatelessWidget {
               ),
             )
           else
-            ...services.map((service) => _ServiceTile(service: service)),
+            ...services.map(
+              (service) => _ServiceTile(
+                service: service,
+                listingVerificationStatus: listingVerificationStatus,
+              ),
+            ),
         ],
       ),
     );
@@ -940,15 +951,24 @@ class _ServicesCard extends StatelessWidget {
 
 class _ServiceTile extends StatelessWidget {
   final FacilityService service;
+  final FacilityListingVerificationStatus listingVerificationStatus;
 
-  const _ServiceTile({required this.service});
+  const _ServiceTile({
+    required this.service,
+    required this.listingVerificationStatus,
+  });
 
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final l = context.l10n;
-    final availabilityColor =
-        service.isAvailable ? const Color(0xFF2E9B62) : cs.onSurfaceVariant;
+    final isVerified =
+        listingVerificationStatus == FacilityListingVerificationStatus.verified;
+    final availabilityColor = service.isAvailable
+        ? isVerified
+            ? const Color(0xFF2E9B62)
+            : const Color(0xFF9A6700)
+        : cs.onSurfaceVariant;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
@@ -987,7 +1007,9 @@ class _ServiceTile extends StatelessWidget {
           const SizedBox(width: 8),
           Text(
             service.isAvailable
-                ? l.tr('Available', 'Disponible')
+                ? isVerified
+                    ? l.tr('Available', 'Disponible')
+                    : l.tr('Reported', 'Signalé')
                 : l.tr('Call first', 'Appelez d’abord'),
             style: TextStyle(
               color: availabilityColor,
@@ -1106,6 +1128,7 @@ class _ContactPanel extends StatelessWidget {
             child: Divider(),
           ),
           _DirectoryInformation(
+            facility: facility,
             onReportListing: onReportListing,
           ),
         ],
@@ -1115,83 +1138,46 @@ class _ContactPanel extends StatelessWidget {
 }
 
 class _DirectoryInformation extends StatelessWidget {
+  final HealthcareFacility facility;
   final VoidCallback onReportListing;
 
-  const _DirectoryInformation({required this.onReportListing});
+  const _DirectoryInformation({
+    required this.facility,
+    required this.onReportListing,
+  });
 
   @override
   Widget build(BuildContext context) {
     final l = context.l10n;
-    final cs = Theme.of(context).colorScheme;
-    return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: cs.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        FacilityListingStatusPanel(facility: facility),
+        const SizedBox(height: 6),
+        TextButton(
+          key: const Key('facility-report-information'),
+          onPressed: onReportListing,
+          style: TextButton.styleFrom(
+            alignment: Alignment.centerLeft,
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+          ),
+          child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(
-                Icons.info_outline,
-                color: cs.primary,
-                size: 20,
-              ),
-              const SizedBox(width: 9),
+              const Icon(Icons.flag_outlined, size: 18),
+              const SizedBox(width: 8),
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l.tr('Directory information',
-                          'Informations de l’annuaire'),
-                      style: Theme.of(context).textTheme.titleSmall,
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      l.tr(
-                        'Confirm the address, opening hours and available services directly with the facility.',
-                        'Confirme directement l’adresse, les horaires et les services disponibles auprès de l’établissement.',
-                      ),
-                      style: TextStyle(
-                        color: cs.onSurfaceVariant,
-                        fontSize: 12.5,
-                      ),
-                    ),
-                  ],
+                child: Text(
+                  l.tr(
+                    'Report incorrect information',
+                    'Signaler une information incorrecte',
+                  ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 6),
-          TextButton(
-            key: const Key('facility-report-information'),
-            onPressed: onReportListing,
-            style: TextButton.styleFrom(
-              alignment: Alignment.centerLeft,
-              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Icon(Icons.flag_outlined, size: 18),
-                const SizedBox(width: 8),
-                Expanded(
-                  child: Text(
-                    l.tr(
-                      'Report incorrect information',
-                      'Signaler une information incorrecte',
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
@@ -1536,7 +1522,7 @@ String _facilityTypeLabel(BuildContext context, FacilityType type) {
   };
 }
 
-String _availableServiceCountLabel(L10n l, int count) {
-  if (count == 1) return l.tr('1 service', '1 service');
-  return l.tr('$count services', '$count services');
+String _listedServiceCountLabel(L10n l, int count) {
+  if (count == 1) return l.tr('1 listed service', '1 service signalé');
+  return l.tr('$count listed services', '$count services signalés');
 }
