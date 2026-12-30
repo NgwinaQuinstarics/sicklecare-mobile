@@ -7,6 +7,7 @@ import '../../widgets/section_card.dart';
 import '../../widgets/status_banner.dart';
 import '../facilities/facilities_screen.dart';
 import 'appointment_request_screen.dart';
+import 'care_conversation_planner_screen.dart';
 import 'crisis_tracking_screen.dart';
 import 'education_library_screen.dart';
 import 'emergency_information_screen.dart';
@@ -154,6 +155,19 @@ class CareHubScreen extends StatelessWidget {
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (_) => const AppointmentRequestScreen(),
+                    ),
+                  ),
+                ),
+                _CareLink(
+                  icon: Icons.question_answer_outlined,
+                  title: l.tr('Plan visit questions', 'Préparer mes questions'),
+                  subtitle: l.tr(
+                    'Keep a personal list for your next care conversation',
+                    'Garde une liste personnelle pour ton prochain échange de soins',
+                  ),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const CareConversationPlannerScreen(),
                     ),
                   ),
                 ),
