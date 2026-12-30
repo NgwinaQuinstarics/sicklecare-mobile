@@ -6,6 +6,7 @@ import '../../models/health_tracking.dart';
 import '../../providers/care_ui_provider.dart';
 import '../../widgets/section_card.dart';
 import '../../widgets/status_banner.dart';
+import 'care_conversation_planner_screen.dart';
 import 'health_timeline_screen.dart';
 
 /// A presentation-only appointment request flow for the warrior experience.
@@ -211,7 +212,10 @@ class _AppointmentRequestScreenState extends State<AppointmentRequestScreen> {
                     ),
                     const SizedBox(height: 10),
                   ],
-                  _VisitPreparationCard(),
+                ],
+                const SizedBox(height: 16),
+                _VisitPreparationCard(),
+                if (requests.isNotEmpty) ...[
                   const SizedBox(height: 8),
                   Align(
                     alignment: Alignment.centerLeft,
@@ -498,6 +502,18 @@ class _VisitPreparationCard extends StatelessWidget {
                   style: TextStyle(color: cs.onSurfaceVariant, height: 1.32),
                 ),
                 const SizedBox(height: 7),
+                TextButton.icon(
+                  key: const Key('appointment-open-question-planner'),
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const CareConversationPlannerScreen(),
+                    ),
+                  ),
+                  icon: const Icon(Icons.question_answer_outlined, size: 18),
+                  label: Text(
+                    l.tr('Plan questions', 'Préparer mes questions'),
+                  ),
+                ),
                 TextButton.icon(
                   onPressed: () => Navigator.of(context).push(
                     MaterialPageRoute(

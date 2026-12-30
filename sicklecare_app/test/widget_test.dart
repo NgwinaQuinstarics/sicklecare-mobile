@@ -14,6 +14,7 @@ import 'package:sicklecare_app/models/healthcare_facility.dart';
 import 'package:sicklecare_app/providers/care_ui_provider.dart';
 import 'package:sicklecare_app/screens/auth/role_selection_screen.dart';
 import 'package:sicklecare_app/screens/care/appointment_request_screen.dart';
+import 'package:sicklecare_app/screens/care/care_conversation_planner_screen.dart';
 import 'package:sicklecare_app/screens/care/care_hub_screen.dart';
 import 'package:sicklecare_app/screens/care/crisis_tracking_screen.dart';
 import 'package:sicklecare_app/screens/care/education_library_screen.dart';
@@ -706,6 +707,10 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('What you can prepare'), findsOneWidget);
     expect(find.text('Editorial review required'), findsOneWidget);
+    expect(
+      find.byKey(const Key('learning-open-question-planner')),
+      findsOneWidget,
+    );
 
     final markRead = find.byKey(const Key('learning-topic-read-visit-prep'));
     await tester.ensureVisible(markRead);
@@ -722,6 +727,107 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     expect(find.text('Sources & review'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('appointment preparation opens the private visit planner',
+      (tester) async {
+    final provider = CareUiProvider(autoLoad: false);
+    await provider.load();
+    await tester.pumpWidget(
+      previewApp(const AppointmentRequestScreen(), provider: provider),
+    );
+    await tester.pumpAndSettle();
+
+    final openPlanner =
+        find.byKey(const Key('appointment-open-question-planner'));
+    await tester.scrollUntilVisible(
+      openPlanner,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(openPlanner);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(CareConversationPlannerScreen), findsOneWidget);
+    expect(find.text('Visit planner'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+      'visit planner manages private questions without care side effects',
+      (tester) async {
+    final provider = CareUiProvider(autoLoad: false);
+    await provider.load();
+    final timelineCountBefore = provider.timeline.length;
+    await tester.pumpWidget(
+      previewApp(
+        const CareConversationPlannerScreen(),
+        provider: provider,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('No questions saved yet'), findsOneWidget);
+    final emptyAdd = find.byKey(const Key('care-question-empty-add'));
+    await tester.ensureVisible(emptyAdd);
+    await tester.pumpAndSettle();
+    await tester.tap(emptyAdd);
+    await tester.pumpAndSettle();
+    final submit = find.byKey(const Key('care-question-submit'));
+    expect(submit, findsOneWidget);
+    await tester.ensureVisible(submit);
+    await tester.tap(submit);
+    await tester.pump();
+    expect(find.text('Add a question before saving.'), findsOneWidget);
+
+    await tester.enterText(
+      find.byKey(const Key('care-question-field')),
+      'Which changes should I discuss at my next visit?',
+    );
+    await tester.enterText(
+      find.byKey(const Key('care-question-context')),
+      'Keep this on my personal list.',
+    );
+    await tester.ensureVisible(submit);
+    await tester.tap(submit);
+    await tester.pumpAndSettle();
+
+    expect(provider.careConversationQuestions, hasLength(1));
+    expect(provider.appointmentRequests, isEmpty);
+    expect(provider.timeline, hasLength(timelineCountBefore));
+    expect(
+      find.text('Which changes should I discuss at my next visit?'),
+      findsOneWidget,
+    );
+    final questionId = provider.careConversationQuestions.single.id;
+
+    await tester.tap(find.byKey(Key('care-question-actions-$questionId')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(Key('care-question-edit-$questionId')));
+    await tester.pumpAndSettle();
+    expect(find.text('Edit question'), findsOneWidget);
+    await tester.enterText(
+      find.byKey(const Key('care-question-field')),
+      'What should I ask at my next visit?',
+    );
+    await tester.ensureVisible(submit);
+    await tester.tap(submit);
+    await tester.pumpAndSettle();
+    expect(find.text('What should I ask at my next visit?'), findsOneWidget);
+
+    await tester.tap(find.byKey(Key('care-question-actions-$questionId')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(Key('care-question-remove-$questionId')));
+    await tester.pumpAndSettle();
+    expect(find.text('Remove this question?'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('care-question-remove-confirm')));
+    await tester.pumpAndSettle();
+
+    expect(provider.careConversationQuestions, isEmpty);
+    expect(provider.appointmentRequests, isEmpty);
+    expect(provider.timeline, hasLength(timelineCountBefore));
+    expect(find.text('No questions saved yet'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -937,6 +1043,50 @@ void main() {
       find.textContaining('n’annule pas de rendez-vous'),
       findsOneWidget,
     );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('visit planner stays usable in French on a narrow phone',
+      (tester) async {
+    await tester.binding.setSurfaceSize(const Size(320, 800));
+    addTearDown(() => tester.binding.setSurfaceSize(null));
+    final provider = CareUiProvider(autoLoad: false);
+    await provider.load();
+    await tester.pumpWidget(
+      previewApp(
+        const CareConversationPlannerScreen(),
+        provider: provider,
+        locale: const Locale('fr'),
+        textScaler: TextScaler.linear(1.3),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Préparer une visite'), findsOneWidget);
+    final emptyAdd = find.byKey(const Key('care-question-empty-add'));
+    await tester.scrollUntilVisible(
+      emptyAdd,
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    final emptyState = find.text('Aucune question enregistrée');
+    expect(emptyState, findsOneWidget);
+    await tester.ensureVisible(emptyAdd);
+    await tester.pumpAndSettle();
+    await tester.tap(emptyAdd);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('care-question-submit')), findsOneWidget);
+
+    await tester.enterText(
+      find.byKey(const Key('care-question-field')),
+      'Que dois-je préparer pour ma prochaine visite ?',
+    );
+    final submit = find.byKey(const Key('care-question-submit'));
+    await tester.ensureVisible(submit);
+    await tester.tap(submit);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Liste personnelle · non envoyée'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

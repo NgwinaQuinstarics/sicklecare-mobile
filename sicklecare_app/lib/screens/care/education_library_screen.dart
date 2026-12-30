@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../l10n/strings.dart';
 import '../../widgets/section_card.dart';
 import '../../widgets/status_banner.dart';
+import 'care_conversation_planner_screen.dart';
 
 /// A session-only learning-library preview.
 ///
@@ -105,6 +106,31 @@ class _EducationLibraryScreenState extends State<EducationLibraryScreen> {
                       'Ce thème t’aide à préparer tes questions ; il ne remplace pas un avis médical personnalisé. Discute de tes questions personnelles avec un professionnel qualifié.',
                     ),
                   ),
+                  if (topic.id == 'visit-prep') ...[
+                    const SizedBox(height: 14),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        key: const Key('learning-open-question-planner'),
+                        onPressed: () {
+                          Navigator.of(sheetContext).pop();
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) =>
+                                  const CareConversationPlannerScreen(),
+                            ),
+                          );
+                        },
+                        icon: const Icon(Icons.question_answer_outlined),
+                        label: Text(
+                          sheetL.tr(
+                            'Plan visit questions',
+                            'Préparer mes questions',
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 18),
                   FilledButton.icon(
                     key: Key('learning-topic-read-${topic.id}'),

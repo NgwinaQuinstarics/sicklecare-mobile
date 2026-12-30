@@ -41,6 +41,7 @@ class CareUiProvider extends ChangeNotifier {
   List<PainCrisis> _painCrises = [];
   List<PainCrisis>? _sessionPainCrises;
   List<AppointmentRequestPreview> _appointmentRequests = [];
+  List<CareConversationQuestion> _careConversationQuestions = [];
   List<HealthTimelineEvent> _timeline = [];
   List<HealthTimelineEvent> _sessionTimelineEvents = [];
   int _hydrationTodayMl = 0;
@@ -65,6 +66,8 @@ class CareUiProvider extends ChangeNotifier {
   List<PainCrisis> get painCrises => List.unmodifiable(_painCrises);
   List<AppointmentRequestPreview> get appointmentRequests =>
       List.unmodifiable(_appointmentRequests);
+  List<CareConversationQuestion> get careConversationQuestions =>
+      List.unmodifiable(_careConversationQuestions);
   List<HealthTimelineEvent> get timeline => List.unmodifiable(_timeline);
   HealthcareFacility? get selectedFacility => _selectedFacility;
 
@@ -521,6 +524,51 @@ class CareUiProvider extends ChangeNotifier {
         _appointmentRequests.where((item) => item.id != requestId).toList();
     _timeline = _timeline.where((event) => event.id != requestId).toList();
     notifyListeners();
+  }
+
+  /// Adds a question only to the active app session. It deliberately does not
+  /// create a clinical note or send a message to a care team.
+  bool addCareConversationQuestion(CareConversationQuestion question) {
+    if (question.question.trim().isEmpty) {
+      return _showValidationError('Add a question before saving.');
+    }
+    _careConversationQuestions = [
+      question,
+      ..._careConversationQuestions.where((item) => item.id != question.id),
+    ]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    _errorMessage = null;
+    notifyListeners();
+    return true;
+  }
+
+  /// Updates a personal, session-only question. This has no messaging or
+  /// clinical-record side effect.
+  bool updateCareConversationQuestion(CareConversationQuestion question) {
+    if (question.question.trim().isEmpty) {
+      return _showValidationError('Add a question before saving.');
+    }
+    final exists =
+        _careConversationQuestions.any((item) => item.id == question.id);
+    if (!exists) {
+      return false;
+    }
+    _careConversationQuestions = _careConversationQuestions
+        .map((item) => item.id == question.id ? question : item)
+        .toList()
+      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    _errorMessage = null;
+    notifyListeners();
+    return true;
+  }
+
+  /// Removes a locally prepared question from the active app session only.
+  void removeCareConversationQuestion(String questionId) {
+    final countBefore = _careConversationQuestions.length;
+    _careConversationQuestions
+        .removeWhere((question) => question.id == questionId);
+    if (_careConversationQuestions.length != countBefore) {
+      notifyListeners();
+    }
   }
 
   bool logHydration(int millilitres, {DateTime? occurredAt}) {

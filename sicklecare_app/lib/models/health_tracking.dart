@@ -110,6 +110,38 @@ class AppointmentRequestPreview {
 /// requests always begin as [pending].
 enum AppointmentRequestStatus { pending, confirmed, declined }
 
+/// A personal question prepared for a future care conversation.
+///
+/// It remains a presentation-layer draft: it is neither a clinical note nor a
+/// message sent to a facility, clinician, or care team.
+class CareConversationQuestion {
+  const CareConversationQuestion({
+    required this.id,
+    required this.question,
+    required this.createdAt,
+    this.context = '',
+  });
+
+  final String id;
+  final String question;
+  final String context;
+  final DateTime createdAt;
+
+  CareConversationQuestion copyWith({
+    String? id,
+    String? question,
+    String? context,
+    DateTime? createdAt,
+  }) {
+    return CareConversationQuestion(
+      id: id ?? this.id,
+      question: question ?? this.question,
+      context: context ?? this.context,
+      createdAt: createdAt ?? this.createdAt,
+    );
+  }
+}
+
 /// A presentation-level crisis log. It does not encode a clinical assessment.
 class PainCrisis {
   const PainCrisis({
