@@ -279,8 +279,8 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
                   DoctorSectionHeader(
                     title: l.tr('At a glance', 'En un coup d’œil'),
                     subtitle: l.tr(
-                      'A privacy-respecting snapshot of your workday.',
-                      'Un aperçu de ta journée de travail respectueux de la confidentialité.',
+                      'Illustrative counts only · no live patient or schedule data.',
+                      'Chiffres d’exemple uniquement · aucune donnée patient ou d’agenda en direct.',
                     ),
                     actionLabel: _isRefreshing
                         ? l.tr('Refreshing…', 'Actualisation…')
