@@ -16,6 +16,7 @@ import '../../utils/auth_error_message.dart';
 import '../../widgets/section_card.dart';
 import '../history_screen.dart';
 import '../profile_screen.dart';
+import 'notification_preferences_preview_screen.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -314,6 +315,37 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ),
                 Icon(Icons.chevron_right, color: cs.onSurfaceVariant),
+              ],
+            ),
+          ),
+          const SizedBox(height: 14),
+          SectionCard(
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => const NotificationPreferencesPreviewScreen(),
+              ),
+            ),
+            child: Row(
+              children: [
+                Icon(Icons.notifications_active_outlined, color: cs.primary),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                          l.tr('Notification preferences preview',
+                              'Aperçu des préférences de notification'),
+                          style: Theme.of(context).textTheme.titleSmall),
+                      const SizedBox(height: 3),
+                      Text(l.tr(
+                        'Review planned updates and quiet hours',
+                        'Consulte les notifications prévues et les heures calmes',
+                      )),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.chevron_right_rounded),
               ],
             ),
           ),
