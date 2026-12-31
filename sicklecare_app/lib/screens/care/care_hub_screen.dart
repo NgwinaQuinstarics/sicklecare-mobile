@@ -8,6 +8,7 @@ import '../../widgets/status_banner.dart';
 import '../facilities/facilities_screen.dart';
 import 'appointment_request_screen.dart';
 import 'care_partner_access_screen.dart';
+import 'community_support_screen.dart';
 import 'care_conversation_planner_screen.dart';
 import 'clinician_directory_screen.dart';
 import 'crisis_tracking_screen.dart';
@@ -197,6 +198,19 @@ class CareHubScreen extends StatelessWidget {
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (_) => const CarePartnerAccessScreen(),
+                    ),
+                  ),
+                ),
+                _CareLink(
+                  icon: Icons.forum_outlined,
+                  title: l.tr('Community & support', 'Communauté et soutien'),
+                  subtitle: l.tr(
+                    'Explore supportive topics and safety guidelines',
+                    'Explore des thèmes de soutien et les règles de sécurité',
+                  ),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const CommunitySupportScreen(),
                     ),
                   ),
                 ),
