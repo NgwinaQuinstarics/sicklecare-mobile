@@ -9,6 +9,7 @@ import '../facilities/facilities_screen.dart';
 import 'appointment_request_screen.dart';
 import 'care_partner_access_screen.dart';
 import 'community_support_screen.dart';
+import 'teleconsultation_preview_screen.dart';
 import 'care_conversation_planner_screen.dart';
 import 'clinician_directory_screen.dart';
 import 'crisis_tracking_screen.dart';
@@ -158,6 +159,20 @@ class CareHubScreen extends StatelessWidget {
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (_) => const AppointmentRequestScreen(),
+                    ),
+                  ),
+                ),
+                _CareLink(
+                  icon: Icons.video_call_outlined,
+                  title: l.tr('Video visit preparation',
+                      'Préparer une téléconsultation'),
+                  subtitle: l.tr(
+                    'Review privacy and preview a sample waiting room',
+                    'Consulte la confidentialité et prévisualise une salle d’attente',
+                  ),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const TeleconsultationPreviewScreen(),
                     ),
                   ),
                 ),
