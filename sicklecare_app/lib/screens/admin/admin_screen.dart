@@ -6,6 +6,7 @@ import '../../services/firestore_service.dart';
 import '../../providers/care_ui_provider.dart';
 import 'directory_review_screen.dart';
 import 'community_moderation_screen.dart';
+import 'analytics_preview_screen.dart';
 import 'package:provider/provider.dart';
 
 class AdminScreen extends StatefulWidget {
@@ -67,6 +68,8 @@ class _AdminScreenState extends State<AdminScreen> {
                 _DirectoryReviewLink(),
                 const SizedBox(height: 14),
                 _CommunityModerationLink(),
+                const SizedBox(height: 14),
+                _AnalyticsPreviewLink(),
                 const SizedBox(height: 14),
                 SectionCard(
                   child: Column(
@@ -230,6 +233,47 @@ class _CommunityModerationLink extends StatelessWidget {
                       'Cas fictifs · session uniquement'),
                   style: Theme.of(context).textTheme.labelSmall,
                 ),
+              ],
+            ),
+          ),
+          const Icon(Icons.chevron_right_rounded),
+        ],
+      ),
+    );
+  }
+}
+
+class _AnalyticsPreviewLink extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    return SectionCard(
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => const AnalyticsPreviewScreen()),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.analytics_outlined,
+              color: Theme.of(context).colorScheme.primary, size: 28),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                    l.tr('Aggregate analytics preview',
+                        'Aperçu des statistiques agrégées'),
+                    style: Theme.of(context).textTheme.titleSmall),
+                const SizedBox(height: 3),
+                Text(l.tr(
+                  'Preview reporting views and privacy guardrails',
+                  'Prévisualise les rapports et protections de confidentialité',
+                )),
+                const SizedBox(height: 4),
+                Text(
+                    l.tr('No live or patient-level data',
+                        'Aucune donnée réelle ou individuelle'),
+                    style: Theme.of(context).textTheme.labelSmall),
               ],
             ),
           ),
