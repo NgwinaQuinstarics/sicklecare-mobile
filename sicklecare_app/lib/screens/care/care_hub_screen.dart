@@ -7,6 +7,7 @@ import '../../widgets/section_card.dart';
 import '../../widgets/status_banner.dart';
 import '../facilities/facilities_screen.dart';
 import 'appointment_request_screen.dart';
+import 'care_partner_access_screen.dart';
 import 'care_conversation_planner_screen.dart';
 import 'clinician_directory_screen.dart';
 import 'crisis_tracking_screen.dart';
@@ -182,6 +183,20 @@ class CareHubScreen extends StatelessWidget {
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (_) => const CareConversationPlannerScreen(),
+                    ),
+                  ),
+                ),
+                _CareLink(
+                  icon: Icons.volunteer_activism_outlined,
+                  title:
+                      l.tr('Care partner access', 'Accès d’un proche aidant'),
+                  subtitle: l.tr(
+                    'Review a private, time-limited sharing consent',
+                    'Prévisualise un consentement de partage privé et limité dans le temps',
+                  ),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const CarePartnerAccessScreen(),
                     ),
                   ),
                 ),
