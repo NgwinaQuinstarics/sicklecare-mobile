@@ -33,10 +33,12 @@ class CareUiProvider extends ChangeNotifier {
 
   DoctorProfile? _doctorProfile;
   List<DoctorProfile> _doctorDirectory = [];
+  List<DoctorProfile>? _sessionDoctorDirectory;
   bool _hasCustomDoctorProfile = false;
   WarriorHealthProfile? _warriorProfile;
   WarriorHealthProfile? _sessionWarriorProfile;
   List<HealthcareFacility> _facilities = [];
+  List<HealthcareFacility>? _sessionFacilities;
   List<MedicationPlan> _medications = [];
   List<MedicationPlan>? _sessionMedications;
   List<PainCrisis> _painCrises = [];
@@ -134,9 +136,11 @@ class CareUiProvider extends ChangeNotifier {
       if (!_hasCustomDoctorProfile) {
         _doctorProfile = data.doctorProfile;
       }
-      _doctorDirectory = List.of(data.doctorDirectory);
+      _doctorDirectory = List.of(
+        _sessionDoctorDirectory ?? data.doctorDirectory,
+      );
       _warriorProfile = _sessionWarriorProfile ?? data.warriorProfile;
-      _facilities = List.of(data.facilities);
+      _facilities = List.of(_sessionFacilities ?? data.facilities);
       _medications = List.of(_sessionMedications ?? data.medications);
       _painCrises = List.of(_sessionPainCrises ?? data.painCrises)
         ..sort((a, b) => b.startedAt.compareTo(a.startedAt));
@@ -289,6 +293,76 @@ class CareUiProvider extends ChangeNotifier {
     _doctorProfile = profile.copyWith(credentials: credentials);
     _hasCustomDoctorProfile = true;
     notifyListeners();
+  }
+
+  /// Updates only the fictional clinician directory used by preview screens.
+  void updateDirectoryDoctorVerificationStatus(
+    String doctorId,
+    DoctorVerificationStatus status,
+  ) {
+    var changed = false;
+    _doctorDirectory = _doctorDirectory.map((doctor) {
+      if (doctor.id != doctorId || doctor.verificationStatus == status) {
+        return doctor;
+      }
+      changed = true;
+      return doctor.copyWith(verificationStatus: status);
+    }).toList();
+    if (changed) {
+      _sessionDoctorDirectory = List.of(_doctorDirectory);
+      notifyListeners();
+    }
+  }
+
+  /// Updates a sample clinician credential for the in-memory admin preview.
+  void updateDirectoryCredentialStatus(
+    String doctorId,
+    String credentialId,
+    DoctorVerificationStatus status, {
+    String? rejectionReason,
+  }) {
+    var changed = false;
+    _doctorDirectory = _doctorDirectory.map((doctor) {
+      if (doctor.id != doctorId) return doctor;
+      final credentials = doctor.credentials.map((credential) {
+        if (credential.id != credentialId || credential.status == status) {
+          return credential;
+        }
+        changed = true;
+        return credential.copyWith(
+          status: status,
+          rejectionReason: rejectionReason,
+          clearRejectionReason: status != DoctorVerificationStatus.rejected &&
+              rejectionReason == null,
+        );
+      }).toList();
+      return doctor.copyWith(credentials: credentials);
+    }).toList();
+    if (changed) {
+      _sessionDoctorDirectory = List.of(_doctorDirectory);
+      notifyListeners();
+    }
+  }
+
+  /// Updates only the fictional facility directory used by preview screens.
+  void updateFacilityListingVerificationStatus(
+    String facilityId,
+    FacilityListingVerificationStatus status,
+  ) {
+    var changed = false;
+    _facilities = _facilities.map((facility) {
+      if (facility.id != facilityId ||
+          facility.listingVerificationStatus == status) {
+        return facility;
+      }
+      changed = true;
+      return facility.copyWith(listingVerificationStatus: status);
+    }).toList();
+    if (changed) {
+      _sessionFacilities = List.of(_facilities);
+      _selectedFacility = _facilityWithId(_selectedFacility?.id);
+      notifyListeners();
+    }
   }
 
   void setFacilitySearchQuery(String query) {

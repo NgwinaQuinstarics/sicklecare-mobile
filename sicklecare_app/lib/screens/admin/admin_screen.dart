@@ -3,6 +3,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../../l10n/strings.dart';
 import '../../widgets/section_card.dart';
 import '../../services/firestore_service.dart';
+import '../../providers/care_ui_provider.dart';
+import 'directory_review_screen.dart';
+import 'package:provider/provider.dart';
 
 class AdminScreen extends StatefulWidget {
   const AdminScreen({super.key});
@@ -60,6 +63,8 @@ class _AdminScreenState extends State<AdminScreen> {
           : ListView(
               padding: const EdgeInsets.all(18),
               children: [
+                _DirectoryReviewLink(),
+                const SizedBox(height: 14),
                 SectionCard(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -134,6 +139,55 @@ class _AdminScreenState extends State<AdminScreen> {
                 ),
               ],
             ),
+    );
+  }
+}
+
+class _DirectoryReviewLink extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final l = context.l10n;
+    final care = context.watch<CareUiProvider>();
+    final pendingDoctors = care.doctorDirectory
+        .where((doctor) => doctor.verificationStatus.name == 'pending')
+        .length;
+    final pendingFacilities = care.facilities
+        .where((facility) =>
+            facility.listingVerificationStatus.name == 'unverified')
+        .length;
+    return SectionCard(
+      onTap: () => Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => const DirectoryReviewScreen()),
+      ),
+      child: Row(
+        children: [
+          Icon(Icons.fact_check_outlined,
+              color: Theme.of(context).colorScheme.primary, size: 28),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                    l.tr('Directory review preview',
+                        'Aperçu de la revue annuaire'),
+                    style: Theme.of(context).textTheme.titleSmall),
+                const SizedBox(height: 3),
+                Text(l.tr(
+                  '$pendingDoctors clinician profiles · $pendingFacilities facility listings need review',
+                  '$pendingDoctors profils médicaux · $pendingFacilities établissements à vérifier',
+                )),
+                const SizedBox(height: 4),
+                Text(
+                    l.tr('Fictional data · session only',
+                        'Données fictives · session uniquement'),
+                    style: Theme.of(context).textTheme.labelSmall),
+              ],
+            ),
+          ),
+          const Icon(Icons.chevron_right_rounded),
+        ],
+      ),
     );
   }
 }

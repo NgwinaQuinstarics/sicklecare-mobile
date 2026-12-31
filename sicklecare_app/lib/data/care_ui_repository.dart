@@ -89,8 +89,21 @@ class MockCareUiRepository implements CareUiRepository {
           phoneNumber: '+237 600 000 001',
           availabilitySummary: 'Example hours · not bookable',
           isAvailable: true,
-          verificationStatus: DoctorVerificationStatus.approved,
-          credentials: const [],
+          verificationStatus: DoctorVerificationStatus.pending,
+          credentials: [
+            DoctorCredential(
+              id: 'mock-directory-credential-1',
+              title: 'Example medical licence',
+              issuedBy: 'Sample issuing body',
+              submittedAt: now.subtract(const Duration(days: 2)),
+            ),
+            DoctorCredential(
+              id: 'mock-directory-credential-2',
+              title: 'Example specialty certificate',
+              issuedBy: 'Sample training institution',
+              submittedAt: now.subtract(const Duration(days: 1)),
+            ),
+          ],
           bio: 'Illustrative profile for previewing the clinician directory.',
           languages: const ['English', 'French'],
           yearsOfExperience: 8,
