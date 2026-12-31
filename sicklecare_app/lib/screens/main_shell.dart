@@ -1,9 +1,14 @@
+import 'dart:async';
+
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../l10n/strings.dart';
 import '../providers/auth_provider.dart';
 import '../providers/care_ui_provider.dart';
+import '../providers/tracker_provider.dart';
+import '../widgets/sync_status_notice.dart';
 import 'care/care_hub_screen.dart';
 import 'care/education_library_screen.dart';
 import 'doctor/doctor_dashboard_screen.dart';
@@ -21,12 +26,42 @@ class MainShell extends StatefulWidget {
 
 class _MainShellState extends State<MainShell> {
   int _index = 0;
+  bool? _isOnline;
+  bool _receivedConnectivityEvent = false;
+  StreamSubscription<List<ConnectivityResult>>? _connectivitySubscription;
   late final List<Widget?> _tabs;
 
   @override
   void initState() {
     super.initState();
     _tabs = List<Widget?>.filled(5, null)..[0] = const DashboardScreen();
+    _connectivitySubscription = Connectivity().onConnectivityChanged.listen(
+          _updateConnectivity,
+          onError: (_) {},
+        );
+    unawaited(_readConnectivity());
+  }
+
+  Future<void> _readConnectivity() async {
+    try {
+      final results = await Connectivity().checkConnectivity();
+      if (!_receivedConnectivityEvent) _updateConnectivity(results);
+    } catch (_) {
+      // Keep network state unknown when the platform cannot report it.
+    }
+  }
+
+  void _updateConnectivity(List<ConnectivityResult> results) {
+    _receivedConnectivityEvent = true;
+    final isOnline = results.any((result) => result != ConnectivityResult.none);
+    if (!mounted || _isOnline == isOnline) return;
+    setState(() => _isOnline = isOnline);
+  }
+
+  @override
+  void dispose() {
+    _connectivitySubscription?.cancel();
+    super.dispose();
   }
 
   void _go(int i) {
@@ -61,18 +96,33 @@ class _MainShellState extends State<MainShell> {
     if (auth.profileLoading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
+    final pendingSyncCount = context.watch<TrackerProvider>().pendingSyncCount;
     if (auth.isDoctor) {
       // Role-aware shell only: doctor information is currently mock UI state.
       // No doctor fields are read or written to Firebase in this branch.
-      return const DoctorDashboardScreen();
+      return DoctorDashboardScreen(
+        isOffline: _isOnline == false,
+        pendingSyncCount: pendingSyncCount,
+      );
     }
     final l = context.l10n;
     return Scaffold(
-      body: IndexedStack(
-        index: _index,
+      body: Column(
         children: [
-          for (var i = 0; i < _tabs.length; i++)
-            _tabs[i] ?? const SizedBox.shrink(),
+          if (_isOnline == false || pendingSyncCount > 0)
+            SyncStatusNotice(
+              isOffline: _isOnline == false,
+              pendingSyncCount: pendingSyncCount,
+            ),
+          Expanded(
+            child: IndexedStack(
+              index: _index,
+              children: [
+                for (var i = 0; i < _tabs.length; i++)
+                  _tabs[i] ?? const SizedBox.shrink(),
+              ],
+            ),
+          ),
         ],
       ),
       bottomNavigationBar: NavigationBar(

@@ -7,6 +7,7 @@ import '../../providers/care_ui_provider.dart';
 import '../../widgets/empty_state.dart';
 import '../../widgets/section_card.dart';
 import '../../widgets/status_banner.dart';
+import '../../widgets/sync_status_notice.dart';
 import 'credential_submission_screen.dart';
 import 'doctor_profile_screen.dart';
 import 'doctor_schedule_screen.dart';
@@ -25,6 +26,8 @@ class DoctorDashboardScreen extends StatefulWidget {
     this.specialty = 'Haematology',
     this.facilityName = 'Buea Regional Hospital',
     this.verificationStatus = DoctorVerificationStatus.pending,
+    this.isOffline = false,
+    this.pendingSyncCount = 0,
     this.onOpenAppointments,
   });
 
@@ -32,6 +35,8 @@ class DoctorDashboardScreen extends StatefulWidget {
   final String specialty;
   final String facilityName;
   final DoctorVerificationStatus verificationStatus;
+  final bool isOffline;
+  final int pendingSyncCount;
   final VoidCallback? onOpenAppointments;
 
   @override
@@ -138,6 +143,14 @@ class _DoctorDashboardScreenState extends State<DoctorDashboardScreen> {
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.fromLTRB(18, 8, 18, 30),
                 children: [
+                  if (widget.isOffline || widget.pendingSyncCount > 0) ...[
+                    SyncStatusNotice(
+                      isOffline: widget.isOffline,
+                      pendingSyncCount: widget.pendingSyncCount,
+                      padding: EdgeInsets.zero,
+                    ),
+                    const SizedBox(height: 12),
+                  ],
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
