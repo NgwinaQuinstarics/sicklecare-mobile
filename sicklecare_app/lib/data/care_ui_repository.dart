@@ -8,6 +8,7 @@ import '../models/warrior_health_profile.dart';
 class CareUiData {
   const CareUiData({
     required this.doctorProfile,
+    this.doctorDirectory = const [],
     required this.warriorProfile,
     required this.facilities,
     required this.medications,
@@ -17,6 +18,7 @@ class CareUiData {
   });
 
   final DoctorProfile doctorProfile;
+  final List<DoctorProfile> doctorDirectory;
   final WarriorHealthProfile warriorProfile;
   final List<HealthcareFacility> facilities;
   final List<MedicationPlan> medications;
@@ -72,7 +74,62 @@ class MockCareUiRepository implements CareUiRepository {
         ],
         bio:
             'Haematology professional supporting sickle-cell care coordination.',
+        languages: const ['English', 'French'],
+        yearsOfExperience: 8,
       ),
+      doctorDirectory: [
+        DoctorProfile(
+          id: 'mock-directory-doctor-1',
+          fullName: 'Dr. A. Sample',
+          specialty: 'Clinical haematology',
+          qualifications: const ['Example medical qualification'],
+          facilityName: 'Sample Care Centre',
+          city: 'Douala',
+          email: 'directory-preview@example.test',
+          phoneNumber: '+237 600 000 001',
+          availabilitySummary: 'Example hours · not bookable',
+          isAvailable: true,
+          verificationStatus: DoctorVerificationStatus.approved,
+          credentials: const [],
+          bio: 'Illustrative profile for previewing the clinician directory.',
+          languages: const ['English', 'French'],
+          yearsOfExperience: 8,
+        ),
+        DoctorProfile(
+          id: 'mock-directory-doctor-2',
+          fullName: 'Dr. B. Sample',
+          specialty: 'Paediatrics',
+          qualifications: const ['Example medical qualification'],
+          facilityName: 'Sample Family Clinic',
+          city: 'Yaoundé',
+          email: 'directory-preview@example.test',
+          phoneNumber: '+237 600 000 002',
+          availabilitySummary: 'Example schedule · not bookable',
+          isAvailable: false,
+          verificationStatus: DoctorVerificationStatus.approved,
+          credentials: const [],
+          bio: 'Illustrative profile for previewing the clinician directory.',
+          languages: const ['French'],
+          yearsOfExperience: 11,
+        ),
+        DoctorProfile(
+          id: 'mock-directory-doctor-3',
+          fullName: 'Dr. C. Sample',
+          specialty: 'General practice',
+          qualifications: const ['Example medical qualification'],
+          facilityName: 'Sample Community Health Centre',
+          city: 'Buea',
+          email: 'directory-preview@example.test',
+          phoneNumber: '+237 600 000 003',
+          availabilitySummary: 'Example hours · not bookable',
+          isAvailable: true,
+          verificationStatus: DoctorVerificationStatus.approved,
+          credentials: const [],
+          bio: 'Illustrative profile for previewing the clinician directory.',
+          languages: const ['English'],
+          yearsOfExperience: 5,
+        ),
+      ],
       warriorProfile: const WarriorHealthProfile(
         id: 'mock-warrior-1',
         displayName: 'SickleCare member',

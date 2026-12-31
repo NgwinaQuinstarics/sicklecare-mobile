@@ -38,6 +38,9 @@ class _DoctorProfessionalProfileScreenState
   late final TextEditingController _specialty;
   late final TextEditingController _qualifications;
   late final TextEditingController _facility;
+  late final TextEditingController _city;
+  late final TextEditingController _languages;
+  late final TextEditingController _experience;
   late final TextEditingController _bio;
   late final TextEditingController _availability;
   late final TextEditingController _phone;
@@ -59,6 +62,12 @@ class _DoctorProfessionalProfileScreenState
     );
     _facility = TextEditingController(
         text: profile?.facilityName ?? widget.facilityName);
+    _city = TextEditingController(text: profile?.city ?? '');
+    _languages =
+        TextEditingController(text: profile?.languages.join(', ') ?? '');
+    _experience = TextEditingController(
+      text: profile?.yearsOfExperience?.toString() ?? '',
+    );
     _bio = TextEditingController(
       text: profile?.bio.isNotEmpty == true
           ? profile!.bio
@@ -82,6 +91,9 @@ class _DoctorProfessionalProfileScreenState
     _specialty.dispose();
     _qualifications.dispose();
     _facility.dispose();
+    _city.dispose();
+    _languages.dispose();
+    _experience.dispose();
     _bio.dispose();
     _availability.dispose();
     _phone.dispose();
@@ -106,6 +118,10 @@ class _DoctorProfessionalProfileScreenState
               specialty: _specialty.text.trim(),
               qualifications: _terms(_qualifications.text),
               facilityName: _facility.text.trim(),
+              city: _city.text.trim(),
+              languages: _terms(_languages.text),
+              yearsOfExperience: int.tryParse(_experience.text.trim()),
+              clearYearsOfExperience: _experience.text.trim().isEmpty,
               bio: _bio.text.trim(),
               availabilitySummary: _availability.text.trim(),
               phoneNumber: _phone.text.trim(),
@@ -270,6 +286,46 @@ class _DoctorProfessionalProfileScreenState
                             'Enter a facility.',
                             'Saisis un établissement.',
                           )),
+                        ),
+                        _ProfileField(
+                          controller: _city,
+                          label: l.tr(
+                              'City or service area', 'Ville ou zone de soins'),
+                          icon: Icons.location_on_outlined,
+                          editing: _editing,
+                          textCapitalization: TextCapitalization.words,
+                        ),
+                        _ProfileField(
+                          controller: _languages,
+                          label: l.tr(
+                            'Languages spoken (comma-separated)',
+                            'Langues parlées (séparées par des virgules)',
+                          ),
+                          icon: Icons.translate_outlined,
+                          editing: _editing,
+                          maxLines: 2,
+                          textCapitalization: TextCapitalization.words,
+                        ),
+                        _ProfileField(
+                          controller: _experience,
+                          label: l.tr(
+                              'Years of experience', 'Années d’expérience'),
+                          icon: Icons.timeline_outlined,
+                          editing: _editing,
+                          keyboardType: TextInputType.number,
+                          validator: (value) {
+                            if (value == null || value.trim().isEmpty) {
+                              return null;
+                            }
+                            final years = int.tryParse(value.trim());
+                            if (years == null || years < 0 || years > 80) {
+                              return l.tr(
+                                'Enter a number from 0 to 80.',
+                                'Saisis un nombre entre 0 et 80.',
+                              );
+                            }
+                            return null;
+                          },
                         ),
                         _ProfileField(
                           controller: _bio,

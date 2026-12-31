@@ -32,6 +32,7 @@ class CareUiProvider extends ChangeNotifier {
   AppRole _activeRole = AppRole.warrior;
 
   DoctorProfile? _doctorProfile;
+  List<DoctorProfile> _doctorDirectory = [];
   bool _hasCustomDoctorProfile = false;
   WarriorHealthProfile? _warriorProfile;
   WarriorHealthProfile? _sessionWarriorProfile;
@@ -60,6 +61,8 @@ class CareUiProvider extends ChangeNotifier {
   AppRole get activeRole => _activeRole;
 
   DoctorProfile? get doctorProfile => _doctorProfile;
+  List<DoctorProfile> get doctorDirectory =>
+      List.unmodifiable(_doctorDirectory);
   WarriorHealthProfile? get warriorProfile => _warriorProfile;
   List<HealthcareFacility> get facilities => List.unmodifiable(_facilities);
   List<MedicationPlan> get medications => List.unmodifiable(_medications);
@@ -131,6 +134,7 @@ class CareUiProvider extends ChangeNotifier {
       if (!_hasCustomDoctorProfile) {
         _doctorProfile = data.doctorProfile;
       }
+      _doctorDirectory = List.of(data.doctorDirectory);
       _warriorProfile = _sessionWarriorProfile ?? data.warriorProfile;
       _facilities = List.of(data.facilities);
       _medications = List.of(_sessionMedications ?? data.medications);

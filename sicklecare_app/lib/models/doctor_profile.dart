@@ -75,6 +75,8 @@ class DoctorProfile {
     required this.credentials,
     this.bio = '',
     this.city = '',
+    this.languages = const [],
+    this.yearsOfExperience,
     this.avatarUrl,
   });
 
@@ -84,6 +86,8 @@ class DoctorProfile {
   final List<String> qualifications;
   final String facilityName;
   final String city;
+  final List<String> languages;
+  final int? yearsOfExperience;
   final String email;
   final String phoneNumber;
   final String availabilitySummary;
@@ -112,6 +116,9 @@ class DoctorProfile {
     DoctorVerificationStatus? verificationStatus,
     List<DoctorCredential>? credentials,
     String? bio,
+    List<String>? languages,
+    int? yearsOfExperience,
+    bool clearYearsOfExperience = false,
     String? avatarUrl,
   }) {
     return DoctorProfile(
@@ -128,6 +135,10 @@ class DoctorProfile {
       verificationStatus: verificationStatus ?? this.verificationStatus,
       credentials: credentials ?? this.credentials,
       bio: bio ?? this.bio,
+      languages: languages ?? this.languages,
+      yearsOfExperience: clearYearsOfExperience
+          ? null
+          : yearsOfExperience ?? this.yearsOfExperience,
       avatarUrl: avatarUrl ?? this.avatarUrl,
     );
   }

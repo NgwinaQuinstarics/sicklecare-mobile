@@ -8,6 +8,7 @@ import '../../widgets/status_banner.dart';
 import '../facilities/facilities_screen.dart';
 import 'appointment_request_screen.dart';
 import 'care_conversation_planner_screen.dart';
+import 'clinician_directory_screen.dart';
 import 'crisis_tracking_screen.dart';
 import 'education_library_screen.dart';
 import 'emergency_information_screen.dart';
@@ -155,6 +156,19 @@ class CareHubScreen extends StatelessWidget {
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (_) => const AppointmentRequestScreen(),
+                    ),
+                  ),
+                ),
+                _CareLink(
+                  icon: Icons.medical_services_outlined,
+                  title: l.tr('Find a clinician', 'Trouver un médecin'),
+                  subtitle: l.tr(
+                    'Search sample professional profiles and review filters',
+                    'Explore des profils professionnels d’exemple et les filtres',
+                  ),
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => const ClinicianDirectoryScreen(),
                     ),
                   ),
                 ),

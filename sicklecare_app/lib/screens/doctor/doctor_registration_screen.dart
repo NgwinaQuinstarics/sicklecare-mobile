@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../l10n/strings.dart';
 import '../doctor/doctor_dashboard_screen.dart';
 import '../doctor/doctor_ui_components.dart';
 import '../doctor/doctor_verification_status_screen.dart';
@@ -20,6 +21,8 @@ class DoctorRegistrationDraft {
     required this.licenseNumber,
     required this.qualifications,
     required this.facilityName,
+    required this.city,
+    required this.languages,
     required this.yearsOfExperience,
     required this.availabilityDays,
     required this.bio,
@@ -32,6 +35,8 @@ class DoctorRegistrationDraft {
   final String licenseNumber;
   final String qualifications;
   final String facilityName;
+  final String city;
+  final String languages;
   final int yearsOfExperience;
   final List<String> availabilityDays;
   final String bio;
@@ -78,6 +83,8 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
   final _licenseController = TextEditingController();
   final _qualificationsController = TextEditingController();
   final _facilityController = TextEditingController();
+  final _cityController = TextEditingController();
+  final _languagesController = TextEditingController();
   final _yearsController = TextEditingController();
   final _bioController = TextEditingController();
 
@@ -95,40 +102,78 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
     _licenseController.dispose();
     _qualificationsController.dispose();
     _facilityController.dispose();
+    _cityController.dispose();
+    _languagesController.dispose();
     _yearsController.dispose();
     _bioController.dispose();
     super.dispose();
   }
 
-  String? _required(String? value, String label) {
-    if (value == null || value.trim().isEmpty) return 'Enter your $label.';
-    return null;
-  }
-
-  String? _emailValidator(String? value) {
-    final required = _required(value, 'email address');
-    if (required != null) return required;
-    if (!RegExp(r'^\S+@\S+\.\S+$').hasMatch(value!.trim())) {
-      return 'Enter a valid email address.';
+  String? _required(String? value, String englishLabel, String frenchLabel) {
+    if (value == null || value.trim().isEmpty) {
+      return context.l10n.tr(
+        'Enter your $englishLabel.',
+        'Saisis $frenchLabel.',
+      );
     }
     return null;
   }
 
+  String? _emailValidator(String? value) {
+    final required = _required(value, 'email address', 'une adresse e-mail');
+    if (required != null) return required;
+    if (!RegExp(r'^\S+@\S+\.\S+$').hasMatch(value!.trim())) {
+      return context.l10n.tr(
+        'Enter a valid email address.',
+        'Saisis une adresse e-mail valide.',
+      );
+    }
+    return null;
+  }
+
+  String _weekdayLabel(String day, L10n l) => switch (day) {
+        'Mon' => l.tr('Mon', 'Lun'),
+        'Tue' => l.tr('Tue', 'Mar'),
+        'Wed' => l.tr('Wed', 'Mer'),
+        'Thu' => l.tr('Thu', 'Jeu'),
+        'Fri' => l.tr('Fri', 'Ven'),
+        'Sat' => l.tr('Sat', 'Sam'),
+        'Sun' => l.tr('Sun', 'Dim'),
+        _ => day,
+      };
+
+  String _specialtyLabel(String specialty, L10n l) => switch (specialty) {
+        'Haematology' => l.tr('Haematology', 'Hématologie'),
+        'General practice' => l.tr('General practice', 'Médecine générale'),
+        'Paediatrics' => l.tr('Paediatrics', 'Pédiatrie'),
+        'Internal medicine' => l.tr('Internal medicine', 'Médecine interne'),
+        'Nursing' => l.tr('Nursing', 'Soins infirmiers'),
+        'Pharmacy' => l.tr('Pharmacy', 'Pharmacie'),
+        'Other' => l.tr('Other', 'Autre'),
+        _ => specialty,
+      };
+
   Future<void> _submit() async {
+    final l = context.l10n;
     FocusScope.of(context).unfocus();
     final valid = _formKey.currentState?.validate() ?? false;
     if (!valid) return;
 
     if (_availabilityDays.isEmpty) {
       setState(() {
-        _submitError = 'Choose at least one day that you are available.';
+        _submitError = l.tr(
+          'Choose at least one day that you are available.',
+          'Choisis au moins un jour de disponibilité.',
+        );
       });
       return;
     }
     if (!_credentialsConfirmed) {
       setState(() {
-        _submitError =
-            'Please confirm that the professional information is accurate.';
+        _submitError = l.tr(
+          'Please confirm that the professional information is accurate.',
+          'Confirme que les informations professionnelles sont exactes.',
+        );
       });
       return;
     }
@@ -136,7 +181,10 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
     final years = int.tryParse(_yearsController.text.trim());
     if (years == null || years < 0 || years > 80) {
       setState(() {
-        _submitError = 'Enter a valid number of years of experience.';
+        _submitError = l.tr(
+          'Enter a valid number of years of experience.',
+          'Saisis un nombre valide d’années d’expérience.',
+        );
       });
       return;
     }
@@ -149,6 +197,8 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
       licenseNumber: _licenseController.text.trim(),
       qualifications: _qualificationsController.text.trim(),
       facilityName: _facilityController.text.trim(),
+      city: _cityController.text.trim(),
+      languages: _languagesController.text.trim(),
       yearsOfExperience: years,
       availabilityDays:
           _weekdays.where(_availabilityDays.contains).toList(growable: false),
@@ -186,21 +236,32 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
                   ? [draft.qualifications]
                   : qualifications,
               facilityName: draft.facilityName,
+              city: draft.city,
               email: draft.email,
               phoneNumber: draft.phone,
-              availabilitySummary:
-                  '${draft.availabilityDays.join(', ')} · Hours to be confirmed',
+              availabilitySummary: l.tr(
+                '${draft.availabilityDays.join(', ')} · Hours to be confirmed',
+                '${draft.availabilityDays.map((day) => _weekdayLabel(day, l)).join(', ')} · Horaires à confirmer',
+              ),
               isAvailable: true,
               verificationStatus: DoctorVerificationStatus.pending,
               credentials: const [],
               bio: draft.bio,
+              languages: draft.languages
+                  .split(',')
+                  .map((value) => value.trim())
+                  .where((value) => value.isNotEmpty)
+                  .toList(growable: false),
+              yearsOfExperience: draft.yearsOfExperience,
             ),
           );
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-              'Professional profile created. Credentials are ready for review.'),
+        SnackBar(
+          content: Text(l.tr(
+            'Professional profile created. Credentials are ready for review.',
+            'Profil professionnel créé. Les justificatifs peuvent être soumis à vérification.',
+          )),
         ),
       );
       // Completing onboarding starts a new clinician session. Clearing the
@@ -220,8 +281,10 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
     } catch (_) {
       if (!mounted) return;
       setState(() {
-        _submitError =
-            'We could not create your professional profile. Check your connection and try again.';
+        _submitError = l.tr(
+          'We could not create your professional profile. Check your connection and try again.',
+          'Impossible de créer ton profil professionnel. Vérifie ta connexion et réessaie.',
+        );
       });
     } finally {
       if (mounted) setState(() => _isSubmitting = false);
@@ -231,8 +294,12 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
   @override
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
+    final l = context.l10n;
     return Scaffold(
-      appBar: AppBar(title: const Text('Create clinician profile')),
+      appBar: AppBar(
+        title:
+            Text(l.tr('Create clinician profile', 'Créer un profil médecin')),
+      ),
       body: SafeArea(
         top: false,
         child: Center(
@@ -275,7 +342,10 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                'Build a trusted care profile',
+                                l.tr(
+                                  'Build a trusted care profile',
+                                  'Créer un profil de soins fiable',
+                                ),
                                 style: Theme.of(context)
                                     .textTheme
                                     .titleMedium
@@ -286,7 +356,10 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
                               ),
                               const SizedBox(height: 4),
                               Text(
-                                'Your details stay in this profile while professional credentials are reviewed.',
+                                l.tr(
+                                  'Your details stay in this profile while professional credentials are reviewed.',
+                                  'Tes informations restent dans ce profil pendant la vérification des justificatifs professionnels.',
+                                ),
                                 style: TextStyle(
                                   color: Colors.white.withValues(alpha: 0.88),
                                   height: 1.35,
@@ -299,10 +372,12 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
                     ),
                   ),
                   const SizedBox(height: 24),
-                  const DoctorSectionHeader(
-                    title: 'About you',
-                    subtitle:
-                        'Use the professional details you want patients to see.',
+                  DoctorSectionHeader(
+                    title: l.tr('About you', 'À propos de toi'),
+                    subtitle: l.tr(
+                      'Use the professional details you want patients to see.',
+                      'Choisis les informations professionnelles que les patients pourront voir.',
+                    ),
                   ),
                   const SizedBox(height: 12),
                   SectionCard(
@@ -311,12 +386,16 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
                         TextFormField(
                           controller: _fullNameController,
                           textCapitalization: TextCapitalization.words,
-                          decoration: const InputDecoration(
-                            labelText: 'Full professional name',
-                            hintText: 'e.g. Dr. Amina Nfor',
-                            prefixIcon: Icon(Icons.person_outline_rounded),
+                          decoration: InputDecoration(
+                            labelText: l.tr('Full professional name',
+                                'Nom professionnel complet'),
+                            hintText:
+                                l.tr('e.g. Dr. A. Sample', 'ex. Dr A. Exemple'),
+                            prefixIcon:
+                                const Icon(Icons.person_outline_rounded),
                           ),
-                          validator: (value) => _required(value, 'full name'),
+                          validator: (value) =>
+                              _required(value, 'full name', 'ton nom complet'),
                         ),
                         const SizedBox(height: 12),
                         TextFormField(
@@ -324,10 +403,11 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
                           keyboardType: TextInputType.emailAddress,
                           textInputAction: TextInputAction.next,
                           autocorrect: false,
-                          decoration: const InputDecoration(
-                            labelText: 'Professional email',
+                          decoration: InputDecoration(
+                            labelText: l.tr(
+                                'Professional email', 'E-mail professionnel'),
                             hintText: 'name@hospital.org',
-                            prefixIcon: Icon(Icons.email_outlined),
+                            prefixIcon: const Icon(Icons.email_outlined),
                           ),
                           validator: _emailValidator,
                         ),
@@ -335,22 +415,26 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
                         TextFormField(
                           controller: _phoneController,
                           keyboardType: TextInputType.phone,
-                          decoration: const InputDecoration(
-                            labelText: 'Phone number',
+                          decoration: InputDecoration(
+                            labelText:
+                                l.tr('Phone number', 'Numéro de téléphone'),
                             hintText: '+237 6XX XXX XXX',
-                            prefixIcon: Icon(Icons.phone_outlined),
+                            prefixIcon: const Icon(Icons.phone_outlined),
                           ),
-                          validator: (value) =>
-                              _required(value, 'phone number'),
+                          validator: (value) => _required(
+                              value, 'phone number', 'ton numéro de téléphone'),
                         ),
                       ],
                     ),
                   ),
                   const SizedBox(height: 24),
-                  const DoctorSectionHeader(
-                    title: 'Professional details',
-                    subtitle:
-                        'These details help people find appropriate care.',
+                  DoctorSectionHeader(
+                    title: l.tr('Professional details',
+                        'Informations professionnelles'),
+                    subtitle: l.tr(
+                      'These details help people find appropriate care.',
+                      'Ces informations aident les personnes à trouver des soins adaptés.',
+                    ),
                   ),
                   const SizedBox(height: 12),
                   SectionCard(
@@ -359,15 +443,17 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
                         DropdownButtonFormField<String>(
                           initialValue: _specialty,
                           isExpanded: true,
-                          decoration: const InputDecoration(
-                            labelText: 'Primary specialty',
-                            prefixIcon: Icon(Icons.medical_services_outlined),
+                          decoration: InputDecoration(
+                            labelText: l.tr(
+                                'Primary specialty', 'Spécialité principale'),
+                            prefixIcon:
+                                const Icon(Icons.medical_services_outlined),
                           ),
                           items: _specialties
                               .map(
                                 (specialty) => DropdownMenuItem(
                                   value: specialty,
-                                  child: Text(specialty),
+                                  child: Text(_specialtyLabel(specialty, l)),
                                 ),
                               )
                               .toList(growable: false),
@@ -383,54 +469,97 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
                         TextFormField(
                           controller: _qualificationsController,
                           textCapitalization: TextCapitalization.words,
-                          decoration: const InputDecoration(
-                            labelText: 'Qualifications',
+                          decoration: InputDecoration(
+                            labelText: l.tr('Qualifications', 'Qualifications'),
                             hintText: 'e.g. MBBS, MSc Haematology',
-                            prefixIcon: Icon(Icons.workspace_premium_outlined),
+                            prefixIcon:
+                                const Icon(Icons.workspace_premium_outlined),
                           ),
-                          validator: (value) =>
-                              _required(value, 'qualifications'),
+                          validator: (value) => _required(
+                              value, 'qualifications', 'tes qualifications'),
                         ),
                         const SizedBox(height: 12),
                         TextFormField(
                           controller: _licenseController,
                           textCapitalization: TextCapitalization.characters,
-                          decoration: const InputDecoration(
-                            labelText: 'Professional registration number',
-                            hintText: 'Enter the number shown on your licence',
-                            prefixIcon: Icon(Icons.badge_outlined),
+                          decoration: InputDecoration(
+                            labelText: l.tr('Professional registration number',
+                                'Numéro d’inscription professionnelle'),
+                            hintText: l.tr(
+                                'Enter the number shown on your licence',
+                                'Saisis le numéro indiqué sur ton autorisation'),
+                            prefixIcon: const Icon(Icons.badge_outlined),
                           ),
-                          validator: (value) =>
-                              _required(value, 'registration number'),
+                          validator: (value) => _required(
+                              value,
+                              'registration number',
+                              'ton numéro d’inscription'),
                         ),
                         const SizedBox(height: 12),
                         TextFormField(
                           controller: _facilityController,
                           textCapitalization: TextCapitalization.words,
-                          decoration: const InputDecoration(
-                            labelText: 'Primary facility or practice',
-                            hintText: 'e.g. Regional Hospital Buea',
-                            prefixIcon: Icon(Icons.local_hospital_outlined),
+                          decoration: InputDecoration(
+                            labelText: l.tr('Primary facility or practice',
+                                'Établissement ou cabinet principal'),
+                            hintText: l.tr('e.g. Regional Hospital Buea',
+                                'ex. Hôpital régional de Buea'),
+                            prefixIcon:
+                                const Icon(Icons.local_hospital_outlined),
+                          ),
+                          validator: (value) => _required(
+                              value,
+                              'facility or practice',
+                              'ton établissement ou cabinet'),
+                        ),
+                        const SizedBox(height: 12),
+                        TextFormField(
+                          controller: _cityController,
+                          textCapitalization: TextCapitalization.words,
+                          decoration: InputDecoration(
+                            labelText: l.tr('City or service area',
+                                'Ville ou zone de soins'),
+                            hintText: l.tr('e.g. Douala', 'ex. Douala'),
+                            prefixIcon: const Icon(Icons.location_on_outlined),
                           ),
                           validator: (value) =>
-                              _required(value, 'facility or practice'),
+                              _required(value, 'city', 'ta ville'),
+                        ),
+                        const SizedBox(height: 12),
+                        TextFormField(
+                          controller: _languagesController,
+                          textCapitalization: TextCapitalization.words,
+                          decoration: InputDecoration(
+                            labelText:
+                                l.tr('Languages spoken', 'Langues parlées'),
+                            hintText: l.tr('e.g. English, French',
+                                'ex. français, anglais'),
+                            helperText: l.tr(
+                                'Separate each language with a comma.',
+                                'Sépare chaque langue par une virgule.'),
+                            prefixIcon: const Icon(Icons.translate_outlined),
+                          ),
                         ),
                         const SizedBox(height: 12),
                         TextFormField(
                           controller: _yearsController,
                           keyboardType: TextInputType.number,
-                          decoration: const InputDecoration(
-                            labelText: 'Years of clinical experience',
+                          decoration: InputDecoration(
+                            labelText: l.tr('Years of clinical experience',
+                                'Années d’expérience clinique'),
                             hintText: '0',
-                            prefixIcon: Icon(Icons.timeline_outlined),
+                            prefixIcon: const Icon(Icons.timeline_outlined),
                           ),
                           validator: (value) {
-                            final required =
-                                _required(value, 'years of experience');
+                            final required = _required(
+                                value,
+                                'years of experience',
+                                'tes années d’expérience');
                             if (required != null) return required;
                             final years = int.tryParse(value!.trim());
                             if (years == null || years < 0 || years > 80) {
-                              return 'Enter a number from 0 to 80.';
+                              return l.tr('Enter a number from 0 to 80.',
+                                  'Saisis un nombre entre 0 et 80.');
                             }
                             return null;
                           },
@@ -439,10 +568,12 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
                     ),
                   ),
                   const SizedBox(height: 24),
-                  const DoctorSectionHeader(
-                    title: 'Availability',
-                    subtitle:
-                        'You can refine hours and appointment rules later.',
+                  DoctorSectionHeader(
+                    title: l.tr('Availability', 'Disponibilité'),
+                    subtitle: l.tr(
+                      'You can refine hours and appointment rules later.',
+                      'Tu pourras préciser les horaires et les modalités de rendez-vous plus tard.',
+                    ),
                   ),
                   const SizedBox(height: 12),
                   SectionCard(
@@ -450,7 +581,8 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Usual working days',
+                          l.tr('Usual working days',
+                              'Jours habituels de consultation'),
                           style:
                               Theme.of(context).textTheme.titleSmall?.copyWith(
                                     fontWeight: FontWeight.w700,
@@ -458,7 +590,10 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'Select each day you usually accept consultations.',
+                          l.tr(
+                            'Select each day you usually accept consultations.',
+                            'Sélectionne les jours où tu reçois habituellement en consultation.',
+                          ),
                           style: TextStyle(color: cs.onSurfaceVariant),
                         ),
                         const SizedBox(height: 12),
@@ -468,7 +603,7 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
                           children: _weekdays
                               .map(
                                 (day) => FilterChip(
-                                  label: Text(day),
+                                  label: Text(_weekdayLabel(day, l)),
                                   selected: _availabilityDays.contains(day),
                                   onSelected: _isSubmitting
                                       ? null
@@ -490,10 +625,12 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
                     ),
                   ),
                   const SizedBox(height: 24),
-                  const DoctorSectionHeader(
-                    title: 'Short introduction',
-                    subtitle:
-                        'Optional, patient-friendly information about your care approach.',
+                  DoctorSectionHeader(
+                    title: l.tr('Short introduction', 'Courte présentation'),
+                    subtitle: l.tr(
+                      'Optional, patient-friendly information about your care approach.',
+                      'Présente brièvement ton approche des soins, dans un langage accessible aux patients.',
+                    ),
                   ),
                   const SizedBox(height: 12),
                   SectionCard(
@@ -503,10 +640,13 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
                       maxLines: 6,
                       maxLength: 400,
                       textCapitalization: TextCapitalization.sentences,
-                      decoration: const InputDecoration(
-                        labelText: 'Professional bio',
-                        hintText:
-                            'Share your areas of focus and approach to care.',
+                      decoration: InputDecoration(
+                        labelText: l.tr(
+                            'Professional bio', 'Présentation professionnelle'),
+                        hintText: l.tr(
+                          'Share your areas of focus and approach to care.',
+                          'Présente tes domaines d’intérêt et ton approche des soins.',
+                        ),
                         alignLabelWithHint: true,
                       ),
                     ),
@@ -520,10 +660,15 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
                       child: CheckboxListTile(
                         value: _credentialsConfirmed,
                         controlAffinity: ListTileControlAffinity.leading,
-                        title: const Text(
-                            'I confirm these professional details are accurate.'),
+                        title: Text(l.tr(
+                          'I confirm these professional details are accurate.',
+                          'Je confirme l’exactitude de ces informations professionnelles.',
+                        )),
                         subtitle: Text(
-                          'You will be asked to submit supporting credentials next.',
+                          l.tr(
+                            'You will be asked to submit supporting credentials next.',
+                            'Tu pourras ensuite soumettre les justificatifs nécessaires.',
+                          ),
                           style: TextStyle(color: cs.onSurfaceVariant),
                         ),
                         onChanged: _isSubmitting
@@ -553,8 +698,9 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
                         : const Icon(Icons.arrow_forward_rounded),
                     label: Text(
                       _isSubmitting
-                          ? 'Creating profile…'
-                          : 'Create professional profile',
+                          ? l.tr('Creating profile…', 'Création du profil…')
+                          : l.tr('Create professional profile',
+                              'Créer le profil professionnel'),
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -569,8 +715,10 @@ class _DoctorRegistrationScreenState extends State<DoctorRegistrationScreen> {
                                 ),
                               ),
                             ),
-                    child: const Text(
-                        'Already submitted? View verification status'),
+                    child: Text(l.tr(
+                      'Already submitted? View verification status',
+                      'Déjà soumis ? Voir le statut de vérification',
+                    )),
                   ),
                 ],
               ),

@@ -14,11 +14,16 @@ import 'health_timeline_screen.dart';
 /// Requests are kept only for the active UI session. They are intentionally
 /// not bookings, availability checks, notifications, or clinical records.
 class AppointmentRequestScreen extends StatefulWidget {
-  const AppointmentRequestScreen({super.key, this.initialFacilityName});
+  const AppointmentRequestScreen({
+    super.key,
+    this.initialFacilityName,
+    this.initialCareTeamName,
+  });
 
   /// Used when a warrior starts the preview from a facility detail page.
   /// It is display-only and never identifies or contacts a real facility.
   final String? initialFacilityName;
+  final String? initialCareTeamName;
 
   @override
   State<AppointmentRequestScreen> createState() =>
@@ -32,6 +37,7 @@ class _AppointmentRequestScreenState extends State<AppointmentRequestScreen> {
       isScrollControlled: true,
       builder: (sheetContext) => _AppointmentRequestForm(
         initialFacilityName: widget.initialFacilityName,
+        initialCareTeamName: widget.initialCareTeamName,
       ),
     );
     if (draft == null || !mounted) return;
@@ -583,10 +589,12 @@ class _StatusPill extends StatelessWidget {
 class _AppointmentRequestForm extends StatefulWidget {
   const _AppointmentRequestForm({
     this.initialFacilityName,
+    this.initialCareTeamName,
     this.initialRequest,
   });
 
   final String? initialFacilityName;
+  final String? initialCareTeamName;
   final AppointmentRequestPreview? initialRequest;
 
   @override
@@ -613,7 +621,9 @@ class _AppointmentRequestFormState extends State<_AppointmentRequestForm> {
   }
 
   String? get _initialCareTeamName {
-    final trimmed = widget.initialRequest?.careTeamName.trim();
+    final trimmed =
+        (widget.initialRequest?.careTeamName ?? widget.initialCareTeamName)
+            ?.trim();
     return trimmed == null || trimmed.isEmpty ? null : trimmed;
   }
 
